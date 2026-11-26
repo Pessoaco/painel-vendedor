@@ -465,7 +465,15 @@
   a.num-reg{color:var(--blue-ink);font-weight:700;text-decoration:underline;text-underline-offset:2px;cursor:pointer}
   tr.reg-det td{background:var(--blue-bg);padding:8px 12px;font-size:.78rem;white-space:normal;max-width:none}
   tr.reg-det ul{margin:4px 0 0;padding:0;list-style:none} tr.reg-det li{padding:2px 0;color:var(--ink-soft)} tr.reg-det li b{color:var(--ink)} tr.reg-det .reg-emp{font-weight:600;color:var(--blue-ink)}
-  @media print{ a.num-reg{text-decoration:none;color:inherit} }  .linha-prosp{margin:8px 2px 0;font-size:.8rem;color:var(--ink-soft)} .linha-prosp a{color:var(--blue-ink);font-weight:600} .linha-prosp .atraso-pros{color:var(--clay-ink);font-weight:600}
+  @media print{ a.num-reg{text-decoration:none;color:inherit} }  /* v51: redes sociais nas listas da carteira */
+  table.lc td.c-redes{white-space:nowrap}
+  table.lc span.redes{display:inline-flex;align-items:center;gap:7px}
+  table.lc a.rede{display:inline-flex;align-items:center;font-size:.76rem;font-weight:700;text-decoration:none;white-space:nowrap;color:var(--ink)}
+  table.lc .btn-ig{border:1px solid var(--hair);background:transparent;border-radius:999px;padding:0 7px;font:inherit;font-size:.74rem;font-weight:700;color:#c13584;cursor:pointer;line-height:1.5}
+  table.lc a.maps{display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;border:1px solid var(--hair);border-radius:6px;background:var(--surface);color:#d93025;text-decoration:none}
+  table.lc a.maps .ico{width:14px;height:14px}
+  @media print{ table.lc th.c-redes,table.lc td.c-redes,table.lc col.c-redes{display:none!important} }
+  .linha-prosp{margin:8px 2px 0;font-size:.8rem;color:var(--ink-soft)} .linha-prosp a{color:var(--blue-ink);font-weight:600} .linha-prosp .atraso-pros{color:var(--clay-ink);font-weight:600}
   @media print{ .linha-prosp{display:none} .hero-main .v,.hero-main.plain .v{font-size:1.7rem} .hero-main .v.vlr{font-size:1.2rem} }
   .callout{
     margin:0 0 12px;font-size:.72rem;color:var(--ink-faint)
@@ -486,7 +494,7 @@
 </style>
 </head>
 <body>
-<!-- Copiloto de Vendas — v43 (card "Cotaram e não fecharam" nos últimos 30 dias = lista nova cotou_nao_fechou, vem do fluxo n8n v56; texto do Sem Movimentação corrigido: 30 a 59 dias sem PEDIDO, cotação não conta mais) v42 = (número da versão também no cabeçalho; "Clientes por perfil" no placar da carteira ativa com link pra lista do Perfil; colunas do Perfil na MESMA ORDEM da tela do card no CRM) v41 = (lista 🧠 "Perfil da carteira ativa": os 9 campos da ficha de compra do card do CRM viram colunas, vazio = ⬜, etiquetas sempre inteiras (quebram linha); atalho no título da Carteira ativa; n8n v53) v40 = (botão 🔗 Compartilhar: link que abre sem login com a foto da tela, vale 30 dias; script compartilhar.js do portal; fluxo n8n Compartilhar_Link_Paineis_v1) v39 = (Ficha 📋 ganha o "🧠 Resumo" no topo: última compra, com quem compra, preço do concorrente, material, volume, recompra, pagamento, perfil, estratégia; precisa do fluxo de Ações v6) v38 = (na Ficha do cliente, cada atividade aberta tem ✔ Feito / ✎ editar-reprogramar / ✕ cancelar; depois da ação a ficha recarrega; precisa do n8n Ações v4). v37 = (a Ficha do cliente usa o MESMO fluxo das ações: n8n "Copiloto de Vendas - Ações v3"; não existe mais fluxo separado da ficha). v36 = Ficha do cliente: botão 📋 ao lado do nome abre as anotações do CRM (assistente do vendedor, Copiloto, Odoo) + atividades abertas, com ✏️ pra corrigir o texto; precisa do n8n v47. v35 = (Check-list: coluna "Criada em" e destaque 💬 quando falou com o cliente depois de criada a atividade; "Previsão da próxima compra" (vermelho se já passou); "sem ciclo" em vez de traço; dicas explicando o ciclo; precisa do n8n v46). v34 = (botão do pop-up diz quantas atividades serão canceladas/concluídas em massa). v33 = (cópia dos últimos dados: se o Odoo, o n8n ou a internet caírem mostra a última consulta boa com aviso "dados de dd/mm às hh:mm"; precisa do n8n v45). v32 = (Check-list: colunas com largura arrastável (alça no título), texto longo cortado com "…" e dica ao passar o mouse, botões Editar/Cancelar só com ícone, sem coluna Responsável; n8n continua v44). v31 = (Check-list de Atividades ganha a coluna "Últ. conversa Zap", com "hoje hh:mm" em destaque; precisa do n8n v44). v30 = (coluna Empresa nas listas quando está no Total; n8n continua v42). v29 = (Curva A mostra o Estágio de cada cliente, com destaque pra Sem Movimentação/Inativo; n8n continua v42). v28 = (colunas "Compra a cada" e "Próxima compra" nas listas de clientes, vindas do ciclo da Inteligência Comercial; precisa do n8n v42). v27 = (Pedidos a Entregar inclui entrega parcial mostrando só o que falta: colunas Situação, A entregar e Valor; precisa do n8n v41). v26 = (era 2.25; daqui pra frente só número inteiro: 26, 27, 28…) (BB entra: botão BB roxo, bobinas em kg nos cards Vendas do Mês e Pedidos a Entregar; botões em ordem BB · BNZ · CIAPLAC · Total; precisa do n8n v38). v2.24 = (nova tabela "Vendas do Mês por Região": pedidos e R$ por região, com total e %; link "ver por região" no card Vendas do Mês). v2.23 = (título "Carteira ativa" antes das 3 listas do placar, com botão de imprimir o bloco; "Fora do placar" nos inativos; "abrir lista" do card da carteira leva ao título). v2.22 = (filtro 📍 por DDD e região, várias de uma vez; números e listas recalculados; botão "Imprimir esta lista"). v2.21 = ajustes de impressão/cabeçalho, resumo por região, colunas das listas. Precisa do n8n v37 (região em cada linha). -->
+<!-- Copiloto de Vendas — v51 (coluna Redes sociais nas listas da Carteira Ativos/Em Negociação/Sem Movimentação/Inativos e no Alerta Inativos: lupas Instagram/TikTok/Facebook, botão @ grava no Contato, alfinete do Maps; precisa do fluxo de leitura v61) ... v43 = (card "Cotaram e não fecharam" nos últimos 30 dias = lista nova cotou_nao_fechou, vem do fluxo n8n v56; texto do Sem Movimentação corrigido: 30 a 59 dias sem PEDIDO, cotação não conta mais) v42 = (número da versão também no cabeçalho; "Clientes por perfil" no placar da carteira ativa com link pra lista do Perfil; colunas do Perfil na MESMA ORDEM da tela do card no CRM) v41 = (lista 🧠 "Perfil da carteira ativa": os 9 campos da ficha de compra do card do CRM viram colunas, vazio = ⬜, etiquetas sempre inteiras (quebram linha); atalho no título da Carteira ativa; n8n v53) v40 = (botão 🔗 Compartilhar: link que abre sem login com a foto da tela, vale 30 dias; script compartilhar.js do portal; fluxo n8n Compartilhar_Link_Paineis_v1) v39 = (Ficha 📋 ganha o "🧠 Resumo" no topo: última compra, com quem compra, preço do concorrente, material, volume, recompra, pagamento, perfil, estratégia; precisa do fluxo de Ações v6) v38 = (na Ficha do cliente, cada atividade aberta tem ✔ Feito / ✎ editar-reprogramar / ✕ cancelar; depois da ação a ficha recarrega; precisa do n8n Ações v4). v37 = (a Ficha do cliente usa o MESMO fluxo das ações: n8n "Copiloto de Vendas - Ações v3"; não existe mais fluxo separado da ficha). v36 = Ficha do cliente: botão 📋 ao lado do nome abre as anotações do CRM (assistente do vendedor, Copiloto, Odoo) + atividades abertas, com ✏️ pra corrigir o texto; precisa do n8n v47. v35 = (Check-list: coluna "Criada em" e destaque 💬 quando falou com o cliente depois de criada a atividade; "Previsão da próxima compra" (vermelho se já passou); "sem ciclo" em vez de traço; dicas explicando o ciclo; precisa do n8n v46). v34 = (botão do pop-up diz quantas atividades serão canceladas/concluídas em massa). v33 = (cópia dos últimos dados: se o Odoo, o n8n ou a internet caírem mostra a última consulta boa com aviso "dados de dd/mm às hh:mm"; precisa do n8n v45). v32 = (Check-list: colunas com largura arrastável (alça no título), texto longo cortado com "…" e dica ao passar o mouse, botões Editar/Cancelar só com ícone, sem coluna Responsável; n8n continua v44). v31 = (Check-list de Atividades ganha a coluna "Últ. conversa Zap", com "hoje hh:mm" em destaque; precisa do n8n v44). v30 = (coluna Empresa nas listas quando está no Total; n8n continua v42). v29 = (Curva A mostra o Estágio de cada cliente, com destaque pra Sem Movimentação/Inativo; n8n continua v42). v28 = (colunas "Compra a cada" e "Próxima compra" nas listas de clientes, vindas do ciclo da Inteligência Comercial; precisa do n8n v42). v27 = (Pedidos a Entregar inclui entrega parcial mostrando só o que falta: colunas Situação, A entregar e Valor; precisa do n8n v41). v26 = (era 2.25; daqui pra frente só número inteiro: 26, 27, 28…) (BB entra: botão BB roxo, bobinas em kg nos cards Vendas do Mês e Pedidos a Entregar; botões em ordem BB · BNZ · CIAPLAC · Total; precisa do n8n v38). v2.24 = (nova tabela "Vendas do Mês por Região": pedidos e R$ por região, com total e %; link "ver por região" no card Vendas do Mês). v2.23 = (título "Carteira ativa" antes das 3 listas do placar, com botão de imprimir o bloco; "Fora do placar" nos inativos; "abrir lista" do card da carteira leva ao título). v2.22 = (filtro 📍 por DDD e região, várias de uma vez; números e listas recalculados; botão "Imprimir esta lista"). v2.21 = ajustes de impressão/cabeçalho, resumo por região, colunas das listas. Precisa do n8n v37 (região em cada linha). -->
 
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
   <symbol id="i-alvo" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.4" fill="currentColor"/></symbol>
@@ -494,7 +502,8 @@
   <symbol id="i-dinheiro" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M9 8.5h4a2 2 0 0 1 0 4H9.5m0 0H13a2 2 0 0 1 0 4H9M11 6v2m0 8v2"/></symbol>
   <symbol id="i-agenda" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="16" rx="2"/><path d="M3.5 10h17M8 3v4M16 3v4M8 14.5h3M8 17.5h6"/></symbol>
   <symbol id="i-radar" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a9 9 0 1 0 9 9"/><path d="M12 12 19 5"/><circle cx="12" cy="12" r="1.4" fill="currentColor"/><path d="M12 7a5 5 0 0 1 5 5"/></symbol>
-  <symbol id="i-whats" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a10 10 0 0 0-8.6 15l-1.3 4.7 4.8-1.3A10 10 0 1 0 12 2Zm0 1.8a8.2 8.2 0 0 1 6.9 12.6 8.2 8.2 0 0 1-10.4 3l-.3-.2-2.9.8.8-2.8-.2-.3A8.2 8.2 0 0 1 12 3.8Zm-3 3.4c-.2 0-.5 0-.7.4-.3.4-1 1-1 2.4s1 2.8 1.2 3c.1.2 2 3.1 5 4.3 2.4 1 2.9.8 3.5.8.5-.1 1.6-.7 1.9-1.4.2-.6.2-1.2.1-1.3l-.5-.3c-.4-.2-1.6-.8-1.9-.9-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1-.3-.1-1.2-.4-2.2-1.4-.8-.7-1.4-1.6-1.5-1.9-.2-.2 0-.4.1-.5l.4-.4.3-.5c.1-.2 0-.3 0-.5l-.9-2c-.2-.5-.4-.5-.6-.5h-.3Z"/></symbol>
+  <symbol id="i-mapa" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21Z"/><circle cx="12" cy="9.5" r="2.6"/></symbol>
+ <symbol id="i-whats" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a10 10 0 0 0-8.6 15l-1.3 4.7 4.8-1.3A10 10 0 1 0 12 2Zm0 1.8a8.2 8.2 0 0 1 6.9 12.6 8.2 8.2 0 0 1-10.4 3l-.3-.2-2.9.8.8-2.8-.2-.3A8.2 8.2 0 0 1 12 3.8Zm-3 3.4c-.2 0-.5 0-.7.4-.3.4-1 1-1 2.4s1 2.8 1.2 3c.1.2 2 3.1 5 4.3 2.4 1 2.9.8 3.5.8.5-.1 1.6-.7 1.9-1.4.2-.6.2-1.2.1-1.3l-.5-.3c-.4-.2-1.6-.8-1.9-.9-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1-.3-.1-1.2-.4-2.2-1.4-.8-.7-1.4-1.6-1.5-1.9-.2-.2 0-.4.1-.5l.4-.4.3-.5c.1-.2 0-.3 0-.5l-.9-2c-.2-.5-.4-.5-.6-.5h-.3Z"/></symbol>
   <symbol id="i-caixa" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 4 7v10l8 4 8-4V7Z"/><path d="M4 7l8 4 8-4M12 11v10"/></symbol>
 </svg>
 
@@ -515,7 +524,7 @@
 <div class="wrap">
 
   <header class="masthead">
-    <h1>Copiloto de Vendas <span>— Missões</span> <small class="ver" id="ver-cab">v50</small></h1>
+    <h1>Copiloto de Vendas <span>— Missões</span> <small class="ver" id="ver-cab">v51</small></h1>
     <div class="meta">
       <span class="chip-co" id="chip-co">BNZ&nbsp;·&nbsp;CIAPLAC</span>
       <span id="hoje">—</span>
@@ -685,7 +694,7 @@
       <div class="listbox" id="listbox"></div>
     </section>
 
-    <p class="updated">Copiloto de Vendas v50 · atualizado em <span id="updated-at">—</span> · por <a class="autor" href="https://instagram.com/pessoaco" target="_blank" rel="noopener">@pessoaco</a></p>
+    <p class="updated">Copiloto de Vendas v51 · atualizado em <span id="updated-at">—</span> · por <a class="autor" href="https://instagram.com/pessoaco" target="_blank" rel="noopener">@pessoaco</a></p>
   </div>
 
   <div class="loading" id="loading" hidden>carregando o painel…</div>
@@ -779,6 +788,27 @@ const perfilVazio = x => Array.isArray(x) ? x.length === 0 : (typeof x === "numb
 COLS.cotou_nao_fechou = [["cliente","Cliente"],["fantasia","Nome Fantasia"],["zap","Zap"],["cidade","Cidade"],["uf","UF"],["estagio","Estágio"],["cotacao_valor","Valor cotado"],["ultima_cotacao","Última cotação"],["dias_desde_cotacao","Dias desde a cotação"],["ultimo_pedido","Último pedido"],["dias_desde_ultima_compra","Dias desde Última Compra"],["ultima_conversa_zap","Últ. conversa Zap"],["marcadores","Marcadores"]];
 COLS.contato_preventivo = COLS.recuperacao = COLS.em_formacao = COLS.missao;
 COLS.conversa_zap = COLS.sem_movimentacao = COLS.inativos = COLS.alerta;
+// v51: coluna Redes sociais (lupas / perfil gravado / @ pra gravar / loja no mapa) nas listas da carteira e em Inativos, igual ao Copiloto de Prospects
+const comRedes = cols => { const i = cols.findIndex(c => c[0] === "fantasia"); return [...cols.slice(0, i+1), ["redes","Redes sociais"], ...cols.slice(i+1)]; };
+COLS.carteira_ativos = COLS.carteira_negociacao = COLS.carteira_semmov = COLS.carteira_inativos = comRedes(COLS.carteira);
+COLS.inativos = comRedes(COLS.alerta);
+// letra T = TikTok, f = Facebook. Sozinha e colorida = ja gravada no Contato; com lupa = procurar
+const REDES = [
+  {campo:"tiktok", nome:"TikTok", letra:"T", site:"tiktok.com", cor:"var(--ink)", base:"https://www.tiktok.com/@"},
+  {campo:"facebook", nome:"Facebook", letra:"f", site:"facebook.com", cor:"#1877f2", base:"https://www.facebook.com/"}
+];
+const linkRede = (rd, h) => /^https?:\/\//i.test(h) ? h : (/^(www\.)?[a-z]+\.com\//i.test(h) ? "https://" + h : rd.base + encodeURIComponent(h.replace(/^@/, "")));
+function htmlRedes(r){
+  const nome = String(r.fantasia || r.cliente || "").replace(/ - (BB|BNZ METAIS|CIAPLAC)$/i, "").trim(); if(!nome) return "";
+  const cidade = String(r.cidade || "").trim();
+  const busca = site => "https://www.google.com/search?q=" + encodeURIComponent("site:" + site + ' "' + nome + '" ' + cidade);
+  const a = (href, titulo, dentro, estilo) => '<a class="rede" href="' + esc(href) + '" target="_blank" rel="noopener" title="' + esc(titulo) + '"' + (estilo ? ' style="' + estilo + '"' : "") + '>' + dentro + '</a>';
+  let h = r.instagram ? a("https://www.instagram.com/" + encodeURIComponent(r.instagram) + "/", "abrir o Instagram @" + r.instagram + " e seguir", "📷", "color:#c13584") : a(busca("instagram.com"), "procurar o Instagram desta loja", "🔍");
+  REDES.forEach(rd => { const g = String(r[rd.campo] || "").trim(); h += g ? a(linkRede(rd, g), "abrir o " + rd.nome, rd.letra, "color:" + rd.cor) : a(busca(rd.site), "procurar o " + rd.nome + " desta loja", "🔍" + rd.letra); });
+  if(r.lead) h += '<button type="button" class="btn-ig" data-ig-lead="' + r.lead + '" data-ig="' + esc(r.instagram || "") + '" data-ig-nome="' + esc(nome) + '" title="colar o link do Instagram, TikTok ou Facebook e gravar">@</button>';
+  h += '<a class="maps" href="https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent([nome, cidade, r.uf].filter(Boolean).join(", ")) + '" target="_blank" rel="noopener" title="ver a loja no Google Maps (fachada, endereço, rota)"><svg class="ico"><use href="#i-mapa"/></svg></a>';
+  return '<span class="redes">' + h + '</span>';
+}
 
 /* ---- helpers ---- */
 const $  = s => document.querySelector(s);
@@ -1170,6 +1200,7 @@ function montarCard(k, titulo, cor, rows, pre, sortavel){
             const dcriada = r.criada_em ? new Date(String(r.criada_em).replace(" ","T")+"Z") : null;
             if(dz && dcriada && !isNaN(dcriada.getTime()) && dz > dcriada) v = '<span class="zap-depois" title="Falou com o cliente DEPOIS que esta atividade foi criada — talvez já tenha feito o contato e esqueceu de concluir">💬 '+v+'</span>';
           }
+          if(c[0]==="redes") v = htmlRedes(r);
           if(c[0]==="dias_desde_ultima_compra") v = (v===""||v==null) ? "–" : v+"d";
           if(c[0]==="dias_desde_cotacao") v = (v===""||v==null) ? "–" : v+"d";
           if(k==="cotou_nao_fechou" && c[0]==="cotacao_valor") v = fmtBRL(r.cotacao_valor) + (Number(r.cotacoes_qtd) > 1 ? ' <small>('+r.cotacoes_qtd+' cotações)</small>' : "");
@@ -1278,6 +1309,43 @@ let acaoAtual = null;
 function toast(msg, erro){
   const t = document.createElement("div"); t.className = "toast" + (erro ? " erro" : ""); t.textContent = msg;
   document.body.appendChild(t); setTimeout(()=>t.remove(), erro ? 6000 : 3500);
+}
+/* v51: botão @ — grava a rede social da loja no Contato (fluxo de Ações: acao=ficha_instagram / ficha_rede, mesmo do Copiloto de Prospects) */
+function aplicaRede(lead, parceiro, campo, valor){
+  Object.values(ULTIMA_LISTAS || {}).forEach(lst => Array.isArray(lst) && lst.forEach(x => {
+    if(x && (String(x.lead) === String(lead) || (parceiro && String(x.parceiro) === String(parceiro)))) x[campo] = valor;
+  }));
+  const y = window.scrollY;
+  renderListas(ULTIMA_LISTAS); renderBusca();
+  window.scrollTo(0, y);
+}
+async function gravarRedeSocial(bt){
+  const lead = Number(bt.dataset.igLead), atual = bt.dataset.ig || "";
+  const txt = prompt("Redes sociais de " + (bt.dataset.igNome || "esta loja") + "\nCole o link do Instagram, TikTok ou Facebook. Cada um vai para o seu campo.\n@nome sozinho vai para o Instagram. Vazio apaga o Instagram:", atual ? "@" + atual : "");
+  if(txt === null) return;
+  const rede = /tiktok\.com/i.test(txt) ? "tiktok" : (/(facebook\.com|fb\.com|fb\.me)/i.test(txt) ? "facebook" : "");
+  let pedido;
+  if(rede){
+    let valor = txt.trim();
+    if(!/^https?:\/\//i.test(valor)) valor = "https://" + valor.replace(/^\/+/, "");
+    if(rede === "tiktok") valor = valor.replace(/[?#].*$/, "");
+    pedido = {acao:"rede", lead, rede, valor};
+  } else {
+    const ig = txt.trim().replace(/^https?:\/\/(www\.)?instagram\.com\//i, "").replace(/^@/, "").replace(/[\/?#].*$/, "").toLowerCase();
+    if(ig === atual) return;
+    if(ig && !/^[a-z0-9._]{1,30}$/.test(ig)){ toast("Esse @ não parece um Instagram (só letras, números, ponto e _).", true); return; }
+    pedido = {acao:"instagram", lead, ig};
+  }
+  bt.disabled = true; bt.textContent = "…";
+  const r = await chamarFicha(pedido);
+  bt.disabled = false; bt.textContent = "@";
+  if(!r || !r.ok){ toast((r && r.erro) || "Não consegui gravar.", true); return; }
+  // fluxo de Ações antigo não conhece o pedido: cai na leitura da ficha e volta sem o campo
+  if(rede ? !("valor" in r) : !("instagram" in r)){ toast("Falta atualizar o fluxo “Copiloto de Vendas - Ações” no n8n (v8 ou mais nova).", true); return; }
+  const campo = rede || "instagram", valor = rede ? r.valor : r.instagram;
+  aplicaRede(lead, r.parceiro, campo, valor);
+  const nomeRede = rede === "tiktok" ? "TikTok" : (rede === "facebook" ? "Facebook" : "Instagram");
+  toast(valor ? nomeRede + " gravado ✔" : "Instagram apagado do contato");
 }
 /* ---- Ficha do cliente (📋): anotações do histórico do CRM + atividades abertas; ✏️ corrige o texto de uma anotação ---- */
 // a Ficha usa o MESMO fluxo das ações (Feito/Cancelar/Editar): acao=ficha_ler / ficha_editar no webhook painel-vendedor-acao
@@ -1474,6 +1542,8 @@ document.addEventListener("click", e => {
   const alvo = a.dataset.tipo === "inativos" ? "carteira_inativos" : "carteira_ativos";
   setTimeout(() => { const el = document.getElementById("cab-fora") && a.dataset.tipo === "inativos" ? document.getElementById("cab-fora") : (document.getElementById("lista-" + alvo) || document.getElementById(alvo)); if(el) el.scrollIntoView({behavior:"smooth", block:"start"}); }, 60);
 });document.addEventListener("click", e=>{
+  const bi = e.target.closest && e.target.closest("button.btn-ig");
+  if(bi){ e.stopPropagation(); gravarRedeSocial(bi); return; }
   const bf = e.target.closest && e.target.closest("button.btn-ficha");
   if(bf){ e.stopPropagation(); abrirFicha(bf.dataset.lead ? Number(bf.dataset.lead) : null, bf.dataset.cliente, bf.dataset.empresa); return; }
   if(e.target.closest && e.target.closest("i.col-resize")) return;   // soltar a alça de largura não conta como clique pra ordenar
