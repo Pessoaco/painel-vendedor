@@ -243,6 +243,36 @@
   table.lc .wa-sem .ico{width:17px;height:17px}
   table.lc .wa-sem::after{content:"";position:absolute;left:-1px;right:-1px;top:50%;height:2px;background:#d93025;transform:rotate(-45deg);border-radius:2px}
   @media print{ table.lc .wa-sem{display:none} }
+  /* v46: filtro por perfil de compra e fila de contato */
+  button.filtro-regiao{cursor:pointer;font:inherit;font-size:.8rem}
+  .painel-perfil{border:1px solid var(--hair);border-radius:12px;background:var(--surface);padding:12px 14px;margin:0 0 14px}
+  .painel-perfil .pf-grupos{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:12px 18px}
+  .painel-perfil h4{margin:0 0 6px;font-size:.72rem;text-transform:uppercase;letter-spacing:.05em;color:var(--ink-faint)}
+  .painel-perfil label{display:flex;gap:7px;align-items:flex-start;font-size:.82rem;padding:3px 0;cursor:pointer}
+  .painel-perfil label .q{margin-left:auto;color:var(--ink-faint);font-variant-numeric:tabular-nums}
+  .painel-perfil label.zero{opacity:.45}
+  .painel-perfil label.vazio span:first-of-type{font-style:italic}
+  .pf-rodape{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:12px;border-top:1px solid var(--hair);padding-top:10px}
+  .pf-rodape b{margin-right:auto}
+  .btn.btn-fila{background:#1fa855;border-color:#1fa855;color:#fff;font-weight:600}
+  .dlg-fila{width:min(760px,96vw);max-height:92vh;border:1px solid var(--hair);border-radius:14px;padding:0;background:var(--surface);color:var(--ink)}
+  .dlg-fila::backdrop{background:rgba(0,0,0,.45)}
+  .fl-topo{padding:14px 16px;border-bottom:1px solid var(--hair);display:flex;flex-direction:column;gap:8px}
+  .fl-topo h3{margin:0;font-size:1rem;display:flex;justify-content:space-between;gap:10px}
+  .fl-topo textarea{width:100%;box-sizing:border-box;min-height:78px;font:inherit;font-size:.86rem;padding:8px;border:1px solid var(--hair);border-radius:8px;background:transparent;color:inherit}
+  .fl-topo small{color:var(--ink-faint);font-size:.74rem}
+  .fl-modelos{display:flex;flex-wrap:wrap;gap:6px}
+  .fl-lista{padding:4px 16px 14px}
+  .fl-item{display:flex;gap:10px;align-items:center;padding:9px 0;border-bottom:1px solid var(--hair)}
+  .fl-item.feito{opacity:.5}
+  .fl-item .fl-quem{flex:1;min-width:0}
+  .fl-item .fl-quem b{display:block;font-size:.86rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .fl-item .fl-quem small{display:block;color:var(--ink-faint);font-size:.74rem}
+  .fl-item .fl-acoes{display:flex;flex-wrap:wrap;gap:6px;align-items:center;justify-content:flex-end}
+  .fl-item a.btn{text-decoration:none}
+  .fl-hoje{color:#1fa855;font-weight:600}
+  @media (max-width:600px){ .fl-item{flex-direction:column;align-items:stretch} .fl-item .fl-acoes{justify-content:flex-start} }
+  @media print{ .painel-perfil,.dlg-fila{display:none!important} }
   /* v18: alfinete do Google Maps (mesmo ícone e cor da Rota de Visitas) */
   table.lc a.maps{display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;border:1px solid var(--hair);border-radius:6px;background:var(--surface);color:#d93025;text-decoration:none;vertical-align:middle}
   table.lc a.maps .ico{width:14px;height:14px}
@@ -471,7 +501,7 @@
 </style>
 </head>
 <body>
-<!-- Copiloto de Prospects — v45 (o "cotou e não fechou" sai de dentro do card Em negociação e vira card próprio no Radar, igual ao Copiloto de Vendas) v44 = (lista e linha no card Em negociação: prospects que cotaram nos últimos 30 dias e não fecharam (cotação em aberto, sem pedido confirmado depois, igual ao Copiloto de Vendas), em qualquer estágio; precisa do n8n v19) v43 = (número conferido SEM WhatsApp: ícone cinza riscado no lugar do botão do Zap, sem link; Radar "Número sem WhatsApp"; não conta em Com Zap nem em "Tem Zap e sem conversa"; precisa do n8n v17) v42 = (Perfil mostra Região no lugar do Estágio; impressão de uma lista leva a região filtrada no cabeçalho, sem a seta e o botão do filtro) v41 = (legenda da temperatura; Quente = ficha/cotação DESTA representada e ativo em 15 dias, marcador COT não conta; Em negociação = cotação desta representada em 90 dias ou estágio; precisa do n8n v15) v40 = (3 cards no topo: Em negociação · Minha carteira · Por região; lista Em negociação = marcador COTAÇÃO ou estágio Em Negociação; Com marcador Cotação e Nunca contatados no Radar; sem coluna Com Zap no Por Estágio) v39 = (listas recolhem/abrem clicando no título; Recolher todas / Abrir todas; lembrado no navegador) v38 = (números dos cards contam todos da região, sem o filtro de contato/temperatura; carteira separa "em negociação") v37 = (ficha "Aprovada - pagto A vista" conta e aparece como aprovada, verde) v36 = (sem card Leads Qualificados e lista vira Leads; placar com Temperatura primeiro e Viraram clientes + conversão; sem Quem respondeu; temperatura e fichas contam sem o filtro; filtro aparece no título das listas; números de Prospects por Região clicáveis; colunas Origem e Chegou em; saem Contatados no mês, Pedidos, Vendido, Conversão, Novos este mês, Esfriando e Clientes; Em Negociação com marcador PROSPECT entra [n8n v12]) v35 = (placar da prospecção por período: hoje/semana/quinzena/mês/datas; temperatura quente/morno/frio em coluna, filtro e placar) v34 = (botão Ocultar placar; filtro e posição da tela guardados na aba; corrige espaço acima dos títulos das colunas) v33 = (ordem: lupas das 3 redes, depois @, depois alfinete; colunas com largura ajustável arrastando a borda do título) v32 = (botão @ reconhece a rede pelo link: Instagram, TikTok ou Facebook, cada um no seu campo) v31 = (lupa de TikTok e Facebook ao lado do Instagram; com a rede gravada no Contato, abre direto) v30 = (atualização automática sem apagar a tela: só escurece ao trocar de empresa; ao voltar para a aba só busca se passaram 2 min; não mexe com janela aberta nem muda a rolagem) v29 = (busca mostra o Perfil do prospect em primeiro lugar) v28 = (Ficha Cadastral: coluna no Perfil, filtros de ficha e linha no resumo do 📋) v27 = (Perfil dos prospects: lista do que falta preencher na ficha do CRM, como no Copiloto de Vendas) v26 = (filtro de contato: tem Zap e sem conversa / mais de 20 dias sem contato) v25 = (busca também por telefone: 4 ou mais dígitos, em qualquer parte do número, com ou sem o 9) v24 = (botão limpar filtro ao lado da busca: tira a região e mantém o nome digitado) v23 = (nova mensagem de apresentação da BB: Bobina galvanizada CSN logo depois da saudação, para aparecer na prévia) v22 = (última frase da mensagem de apresentação da BB) v21 = (botão 🔗 Compartilhar: link que abre sem login com a foto da tela, vale 30 dias; selo do topo acertado para a mesma versão do rodapé) v20 = (nome fantasia grande não esconde mais a lupa/@/📍: o nome é cortado com … e os ícones ficam sempre à mostra) v19 = (Ficha 📋 ganha o "🧠 Resumo" no topo: última compra, com quem compra, preço do concorrente, material, volume, recompra, pagamento, perfil, estratégia; precisa do fluxo de Ações v6) v18 = (alfinete vermelho do Google Maps ao lado do nome fantasia: abre a loja pelo nome + rua + cidade, com fotos da fachada e rota; mesmo ícone da Rota de Visitas; precisa do fluxo copiloto-prospects-n8n-v5, que traz a rua) v17 = (botão @ ao lado do 📷/🔍: cola o @ ou o link do Instagram achado e grava no Contato do Odoo; precisa do fluxo de Ações v5, acao=ficha_instagram) v16 = (📷 ao lado do nome fantasia abre o Instagram gravado no Odoo; sem @ continua a lupa 🔍; precisa do fluxo copiloto-prospects-n8n-v4) v15 = (título da lista e cabeçalho das colunas congelados ao rolar, no computador) v14 = (Placar do mês: contatados, pediram cotação, pedidos, vendido, conversão; precisa do fluxo copiloto-prospects-n8n-v3; selo de versão no topo; 🔍 ao lado do nome fantasia procura o Instagram da loja) v13 = (coluna Últ. conversa Zap em todas as listas de prospects, ao lado de Últ. interação) v12 = (BB: o botão do Zap já abre com a mensagem de apresentação escrita, 3 versões + saudação pela hora) v11 = (botão do Zap abre direto no WhatsApp Web, sempre na mesma aba) v10 = (na Ficha, cada atividade aberta tem ✔ Feito / ✎ editar-reprogramar / ✕ cancelar; a ficha recarrega depois; precisa do fluxo de Ações v4) v9 = (Ficha do prospect 📋: anotações do CRM + atividades abertas, ✏️ corrige o texto; usa o fluxo de Ações v3, ficha_ler/ficha_editar; daqui pra frente versão em número inteiro) v1.8 = (filtro também por DDD, tirado do Zap; várias regiões ao mesmo tempo no filtro 📍; 3ª empresa BB = bobinas, cor violeta, webhook v2; nomes de região sem cara de link; botão Imprimir esta lista em cada lista + Imprimir tudo; Carteira por região: uma lista por região aberta na tela; Check-list de Atividades é a 1ª lista; paleta própria: framboesa/jade/oliva/rosa — BNZ azul e CIAPLAC laranja intactos; sem coluna Responsável no Check-list; nasceu da cópia do Copiloto de Vendas v2.21; webhook painel-prospects) -->
+<!-- Copiloto de Prospects — v46 (botão 🎯 Filtrar por perfil: material, de quem comprou, perfil, potencial e pagamento, somando com região e contato; 📣 Contatar estes: fila um por um com mensagem pronta, WhatsApp e ligação; sem mudança no n8n) v45 = (o "cotou e não fechou" sai de dentro do card Em negociação e vira card próprio no Radar, igual ao Copiloto de Vendas) v44 = (lista e linha no card Em negociação: prospects que cotaram nos últimos 30 dias e não fecharam (cotação em aberto, sem pedido confirmado depois, igual ao Copiloto de Vendas), em qualquer estágio; precisa do n8n v19) v43 = (número conferido SEM WhatsApp: ícone cinza riscado no lugar do botão do Zap, sem link; Radar "Número sem WhatsApp"; não conta em Com Zap nem em "Tem Zap e sem conversa"; precisa do n8n v17) v42 = (Perfil mostra Região no lugar do Estágio; impressão de uma lista leva a região filtrada no cabeçalho, sem a seta e o botão do filtro) v41 = (legenda da temperatura; Quente = ficha/cotação DESTA representada e ativo em 15 dias, marcador COT não conta; Em negociação = cotação desta representada em 90 dias ou estágio; precisa do n8n v15) v40 = (3 cards no topo: Em negociação · Minha carteira · Por região; lista Em negociação = marcador COTAÇÃO ou estágio Em Negociação; Com marcador Cotação e Nunca contatados no Radar; sem coluna Com Zap no Por Estágio) v39 = (listas recolhem/abrem clicando no título; Recolher todas / Abrir todas; lembrado no navegador) v38 = (números dos cards contam todos da região, sem o filtro de contato/temperatura; carteira separa "em negociação") v37 = (ficha "Aprovada - pagto A vista" conta e aparece como aprovada, verde) v36 = (sem card Leads Qualificados e lista vira Leads; placar com Temperatura primeiro e Viraram clientes + conversão; sem Quem respondeu; temperatura e fichas contam sem o filtro; filtro aparece no título das listas; números de Prospects por Região clicáveis; colunas Origem e Chegou em; saem Contatados no mês, Pedidos, Vendido, Conversão, Novos este mês, Esfriando e Clientes; Em Negociação com marcador PROSPECT entra [n8n v12]) v35 = (placar da prospecção por período: hoje/semana/quinzena/mês/datas; temperatura quente/morno/frio em coluna, filtro e placar) v34 = (botão Ocultar placar; filtro e posição da tela guardados na aba; corrige espaço acima dos títulos das colunas) v33 = (ordem: lupas das 3 redes, depois @, depois alfinete; colunas com largura ajustável arrastando a borda do título) v32 = (botão @ reconhece a rede pelo link: Instagram, TikTok ou Facebook, cada um no seu campo) v31 = (lupa de TikTok e Facebook ao lado do Instagram; com a rede gravada no Contato, abre direto) v30 = (atualização automática sem apagar a tela: só escurece ao trocar de empresa; ao voltar para a aba só busca se passaram 2 min; não mexe com janela aberta nem muda a rolagem) v29 = (busca mostra o Perfil do prospect em primeiro lugar) v28 = (Ficha Cadastral: coluna no Perfil, filtros de ficha e linha no resumo do 📋) v27 = (Perfil dos prospects: lista do que falta preencher na ficha do CRM, como no Copiloto de Vendas) v26 = (filtro de contato: tem Zap e sem conversa / mais de 20 dias sem contato) v25 = (busca também por telefone: 4 ou mais dígitos, em qualquer parte do número, com ou sem o 9) v24 = (botão limpar filtro ao lado da busca: tira a região e mantém o nome digitado) v23 = (nova mensagem de apresentação da BB: Bobina galvanizada CSN logo depois da saudação, para aparecer na prévia) v22 = (última frase da mensagem de apresentação da BB) v21 = (botão 🔗 Compartilhar: link que abre sem login com a foto da tela, vale 30 dias; selo do topo acertado para a mesma versão do rodapé) v20 = (nome fantasia grande não esconde mais a lupa/@/📍: o nome é cortado com … e os ícones ficam sempre à mostra) v19 = (Ficha 📋 ganha o "🧠 Resumo" no topo: última compra, com quem compra, preço do concorrente, material, volume, recompra, pagamento, perfil, estratégia; precisa do fluxo de Ações v6) v18 = (alfinete vermelho do Google Maps ao lado do nome fantasia: abre a loja pelo nome + rua + cidade, com fotos da fachada e rota; mesmo ícone da Rota de Visitas; precisa do fluxo copiloto-prospects-n8n-v5, que traz a rua) v17 = (botão @ ao lado do 📷/🔍: cola o @ ou o link do Instagram achado e grava no Contato do Odoo; precisa do fluxo de Ações v5, acao=ficha_instagram) v16 = (📷 ao lado do nome fantasia abre o Instagram gravado no Odoo; sem @ continua a lupa 🔍; precisa do fluxo copiloto-prospects-n8n-v4) v15 = (título da lista e cabeçalho das colunas congelados ao rolar, no computador) v14 = (Placar do mês: contatados, pediram cotação, pedidos, vendido, conversão; precisa do fluxo copiloto-prospects-n8n-v3; selo de versão no topo; 🔍 ao lado do nome fantasia procura o Instagram da loja) v13 = (coluna Últ. conversa Zap em todas as listas de prospects, ao lado de Últ. interação) v12 = (BB: o botão do Zap já abre com a mensagem de apresentação escrita, 3 versões + saudação pela hora) v11 = (botão do Zap abre direto no WhatsApp Web, sempre na mesma aba) v10 = (na Ficha, cada atividade aberta tem ✔ Feito / ✎ editar-reprogramar / ✕ cancelar; a ficha recarrega depois; precisa do fluxo de Ações v4) v9 = (Ficha do prospect 📋: anotações do CRM + atividades abertas, ✏️ corrige o texto; usa o fluxo de Ações v3, ficha_ler/ficha_editar; daqui pra frente versão em número inteiro) v1.8 = (filtro também por DDD, tirado do Zap; várias regiões ao mesmo tempo no filtro 📍; 3ª empresa BB = bobinas, cor violeta, webhook v2; nomes de região sem cara de link; botão Imprimir esta lista em cada lista + Imprimir tudo; Carteira por região: uma lista por região aberta na tela; Check-list de Atividades é a 1ª lista; paleta própria: framboesa/jade/oliva/rosa — BNZ azul e CIAPLAC laranja intactos; sem coluna Responsável no Check-list; nasceu da cópia do Copiloto de Vendas v2.21; webhook painel-prospects) -->
 
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
   <symbol id="i-alvo" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.4" fill="currentColor"/></symbol>
@@ -504,7 +534,7 @@
     <h1>Copiloto de Prospects <span>— Caça</span></h1>
     <div class="meta">
       <span class="chip-co" id="chip-co">BNZ&nbsp;·&nbsp;CIAPLAC&nbsp;·&nbsp;BB</span>
-      <span id="versao-tela" title="versão desta tela (a mesma do rodapé)" style="font-family:'IBM Plex Mono',monospace;font-size:.75rem;font-weight:600;color:var(--ink-soft);border:1px solid var(--hair);border-radius:999px;padding:2px 8px">v45</span>
+      <span id="versao-tela" title="versão desta tela (a mesma do rodapé)" style="font-family:'IBM Plex Mono',monospace;font-size:.75rem;font-weight:600;color:var(--ink-soft);border:1px solid var(--hair);border-radius:999px;padding:2px 8px">v46</span>
       <span id="hoje">—</span>
       <div class="statusbar" id="statusbar">
         <span><span class="dot"></span><span id="status-text">carregando…</span></span>
@@ -530,10 +560,14 @@
     <select id="filtro-contato" class="filtro-regiao no-print" title="Mostrar só quem ainda falta contatar ou quem está há mais de 20 dias sem contato">
       <option value="">💬 Todos os contatos</option>
     </select>
+    <button type="button" id="btn-perfil" class="filtro-regiao no-print" title="Filtrar pela ficha de compra: material que usa, de quem comprou, perfil, potencial e pagamento">🎯 Filtrar por perfil</button>
     <div class="busca-grupo no-print"><input type="search" id="busca-cliente" class="busca-cliente no-print" placeholder="🔎 Nome ou telefone… (vírgula p/ vários)" autocomplete="off">
     <button class="btn no-print" id="busca-tira-filtro" style="display:none" title="Tira o filtro de região e procura em todas, sem apagar o nome digitado">✕ limpar filtro</button>
     <button class="btn no-print" id="btn-placar" title="Esconde os cards de cima e vai direto para a lista. Fica lembrado neste navegador">🙈 Ocultar placar</button></div>
   </div>
+
+  <div id="painel-perfil" class="painel-perfil no-print" hidden></div>
+  <dialog id="dlg-fila" class="dlg-fila no-print"></dialog>
 
   <div id="content" hidden>
 
@@ -688,7 +722,7 @@
       <div class="listbox" id="listbox"></div>
     </section>
 
-    <p class="updated">Copiloto de Prospects v45 · atualizado em <span id="updated-at">—</span> · por <a class="autor" href="https://instagram.com/pessoaco" target="_blank" rel="noopener">@pessoaco</a></p>
+    <p class="updated">Copiloto de Prospects v46 · atualizado em <span id="updated-at">—</span> · por <a class="autor" href="https://instagram.com/pessoaco" target="_blank" rel="noopener">@pessoaco</a></p>
   </div>
 
   <div class="loading" id="loading" hidden>carregando o painel…</div>
@@ -938,6 +972,126 @@ function temperatura(r){
   return "";
 }
 const bateContato = r => !contatoSel || FILTROS_CONTATO[contatoSel].bate(cartPorLead[r.lead] || r);
+/* v46: filtro pela ficha de compra (Perfil dos prospects). Dentro do mesmo grupo vale QUALQUER marcado; entre grupos, TODOS.
+   Soma com região e contato; como o de contato, recorta as listas e não os números dos cards. Texto digitado é juntado
+   sem acento, maiúscula e espaço ("à vista" = "Avista" = "A Vista") */
+const GRUPOS_PERFIL = [["materiais","Material que usa"],["comprou_de","Comprou por último de"],["perfil","Perfil do cliente"],["potencial","Potencial e relacionamento"],["condicao_pagto","Condição de pagamento"]];
+const PF_VAZIO = "__vazio";
+const perfilSel = {};   // campo -> Set de chaves marcadas
+GRUPOS_PERFIL.forEach(([c]) => perfilSel[c] = new Set());
+let perfilPorLead = {}, perfilRotulos = {};
+const normPerfil = s => String(s || "").normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().replace(/[^a-z0-9/]/g, "");
+const valoresPerfil = (p, campo) => { const v = p ? p[campo] : null; return (Array.isArray(v) ? v : [v]).map(x => String(x || "").trim()).filter(Boolean); };
+const temPerfilSel = () => GRUPOS_PERFIL.some(([c]) => perfilSel[c].size);
+const batePerfil = (r, ignora) => GRUPOS_PERFIL.every(([c]) => {
+  const sel = perfilSel[c]; if(c === ignora || !sel.size) return true;
+  const vals = valoresPerfil(perfilPorLead[r.lead], c);
+  return vals.length ? vals.some(v => sel.has(normPerfil(v))) : sel.has(PF_VAZIO);
+});
+const chipsPerfil = () => GRUPOS_PERFIL.flatMap(([c, titulo]) => [...perfilSel[c]].map(k => ({ campo: c, chave: k, texto: titulo + ": " + (k === PF_VAZIO ? "não preenchido" : (perfilRotulos[c + "|" + k] || k)) })));
+const textoPerfil = () => chipsPerfil().map(x => x.texto).join(" + ");
+const limpaPerfil = () => GRUPOS_PERFIL.forEach(([c]) => perfilSel[c].clear());
+const baseDoPerfil = () => (LISTAS_BRUTAS.carteira || []).filter(r => (!regioesSel.size || bateFiltro(r)) && bateContato(r));
+function montaPainelPerfil(){
+  const btn = $("#btn-perfil"), el = $("#painel-perfil"); if(!btn || !el) return;
+  const n = chipsPerfil().length;
+  btn.textContent = n ? "🎯 Perfil (" + n + " marcado" + (n > 1 ? "s" : "") + ")" : "🎯 Filtrar por perfil";
+  btn.classList.toggle("on", n > 0);
+  if(el.hidden) return;
+  const base = baseDoPerfil(), todos = LISTAS_BRUTAS.perfil_prospects || [];
+  const blocos = GRUPOS_PERFIL.map(([c, titulo]) => {
+    const opcoes = {};
+    todos.forEach(p => valoresPerfil(p, c).forEach(v => { const k = normPerfil(v); if(k && !opcoes[k]) opcoes[k] = v; }));
+    Object.entries(opcoes).forEach(([k, v]) => perfilRotulos[c + "|" + k] = v);
+    const resto = base.filter(r => batePerfil(r, c)), conta = {}; let vazios = 0;
+    resto.forEach(r => { const ks = [...new Set(valoresPerfil(perfilPorLead[r.lead], c).map(normPerfil))]; if(!ks.length) vazios++; ks.forEach(k => conta[k] = (conta[k] || 0) + 1); });
+    const linha = (k, rotulo, q, extra) => '<label class="'+(q ? "" : "zero")+(extra || "")+'"><input type="checkbox" data-pf="'+c+'" value="'+esc(k)+'"'+(perfilSel[c].has(k) ? " checked" : "")+'><span>'+esc(rotulo)+'</span><span class="q">'+q+'</span></label>';
+    return '<div><h4>'+titulo+'</h4>' + Object.keys(opcoes).sort((a,b) => (conta[b] || 0) - (conta[a] || 0) || opcoes[a].localeCompare(opcoes[b], "pt-BR")).map(k => linha(k, opcoes[k], conta[k] || 0)).join("") + linha(PF_VAZIO, "Não preenchido", vazios, " vazio") + '</div>';
+  }).join("");
+  const total = base.filter(r => batePerfil(r)).length;
+  el.innerHTML = '<div class="pf-grupos">' + blocos + '</div><div class="pf-rodape"><b>' + total + ' prospect' + (total === 1 ? "" : "s") + ' no filtro</b>' +
+    '<button type="button" class="btn" data-pf-acao="limpar">Limpar perfil</button><button type="button" class="btn" data-pf-acao="lista">Ver na lista</button>' +
+    '<button type="button" class="btn btn-fila" data-pf-acao="fila">📣 Contatar estes ' + total + '</button></div>';
+}
+function aplicaPerfil(){ selAtiv.clear(); renderListas(LISTAS_BRUTAS); }
+/* ---- fila de contato: um por um, com a mensagem pronta. Nada é enviado sozinho (disparo em massa bloqueia o número) ---- */
+const MODELOS_MSG = [
+  ["Preço vai subir", "{saudacao}! Aqui é a Leidi. Passando para avisar que o preço da bobina vai subir. Se precisar repor, vale fechar ainda esta semana. Quer que eu te passe a cotação?"],
+  ["Mercado reajustou", "{saudacao}! Aqui é a Leidi. O mercado de bobinas está reajustando preço. Antes da sua próxima compra, posso te passar uma cotação para comparar?"],
+  ["Em branco", "{saudacao}! "]
+];
+const celular = () => /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
+const hojeLocal = () => { const d = new Date(); return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0"); };
+const chaveMsg = () => "pp_msg_" + (empresa || "total");
+let filaLeads = [];
+function leFeitos(){ try { const f = JSON.parse(localStorage.getItem("pp_fila_feitos") || "null"); if(f && f.dia === hojeLocal()) return new Set(f.leads); } catch(e){} return new Set(); }
+function gravaFeitos(s){ try { localStorage.setItem("pp_fila_feitos", JSON.stringify({ dia: hojeLocal(), leads: [...s] })); } catch(e){} }
+const msgFila = r => {
+  const h = new Date().getHours(), saud = h < 12 ? "Bom dia" : (h < 18 ? "Boa tarde" : "Boa noite");
+  const t = $("#fl-msg") ? $("#fl-msg").value : "";
+  return t.replace(/\{saudacao\}/gi, saud).replace(/\{loja\}/gi, r.fantasia || r.cliente || "").trim();
+};
+const linkFila = r => {
+  const fone = digitos(String(r.zap || "").split("?")[0].replace(/^https?:\/\/[^\/]+\//, "")); if(fone.length < 12) return "";
+  const t = encodeURIComponent(msgFila(r));
+  return celular() ? "https://wa.me/" + fone + "?text=" + t : "https://web.whatsapp.com/send?phone=" + fone + "&text=" + t;
+};
+const foneBonito = r => { let d = digitos(String(r.zap || "").split("?")[0].replace(/^https?:\/\/[^\/]+\//, "")); if(d.startsWith("55")) d = d.slice(2); return d.length >= 10 ? "(" + d.slice(0,2) + ") " + d.slice(2, -4) + "-" + d.slice(-4) : d; };
+function desenhaFila(){
+  const feitos = leFeitos(), ordem = { quente: 0, morno: 1, frio: 2, "": 3 };
+  const rows = filaLeads.map(l => cartPorLead[l]).filter(Boolean)
+    .sort((a,b) => (feitos.has(a.lead) - feitos.has(b.lead)) || (!!a.zap_sem - !!b.zap_sem) || (!a.zap - !b.zap) || ordem[temperatura(a)] - ordem[temperatura(b)] || String(a.cliente).localeCompare(String(b.cliente), "pt-BR"));
+  const comZap = rows.filter(r => r.zap && !r.zap_sem).length, soLigar = rows.filter(r => r.zap && r.zap_sem).length, semFone = rows.filter(r => !r.zap).length;
+  $("#fl-resumo").textContent = comZap + " com WhatsApp · " + soLigar + " só ligação · " + semFone + " sem telefone · " + rows.filter(r => feitos.has(r.lead)).length + " de " + rows.length + " já feitos hoje";
+  $("#fl-lista").innerHTML = rows.map(r => {
+    const p = perfilPorLead[r.lead] || {}, mat = valoresPerfil(p, "materiais").join(", "), de = p.comprou_de || "";
+    const falouHoje = String(r.ultima_conversa_zap || "").slice(0,10) === hojeLocal();
+    const info = [r.cidade, TEMPS[temperatura(r)], mat && "usa " + mat, de && "comprou de " + de].filter(Boolean).join(" · ");
+    const ultima = falouHoje ? '<span class="fl-hoje">✔ já teve conversa hoje</span>' : (r.ultima_conversa_zap ? "última conversa " + fmtDateBR(r.ultima_conversa_zap) : "sem conversa registrada");
+    const link = r.zap && !r.zap_sem ? linkFila(r) : "", fone = r.zap ? foneBonito(r) : "";
+    return '<div class="fl-item'+(feitos.has(r.lead) ? " feito" : "")+'"><div class="fl-quem"><b title="'+esc(r.cliente)+'">'+esc(r.cliente)+'</b><small>'+esc(info)+'</small><small>'+ultima+(fone ? " · "+esc(fone) : "")+'</small></div><div class="fl-acoes">'+
+      (link ? '<a class="btn btn-fila" data-fl-zap="'+r.lead+'" href="'+esc(link)+'" target="whatsapp-web">WhatsApp</a>' : '<small>'+(r.zap ? "sem WhatsApp" : "sem telefone")+'</small>')+
+      (r.zap ? '<a class="btn" href="tel:+'+digitos(String(r.zap).split("?")[0].replace(/^https?:\/\/[^\/]+\//, ""))+'">📞 Ligar</a>' : '')+
+      '<button type="button" class="btn" data-fl-feito="'+r.lead+'">'+(feitos.has(r.lead) ? "↩ desfazer" : "✔ feito")+'</button></div></div>';
+  }).join("") || '<p>Ninguém no filtro. Marque outra opção.</p>';
+}
+function abrirFila(){
+  const L = ULTIMA_LISTAS || {};
+  filaLeads = (L.carteira || []).map(r => r.lead);
+  const d = $("#dlg-fila"); let guardada = ""; try { guardada = localStorage.getItem(chaveMsg()) || ""; } catch(e){}
+  const quais = [regiaoSel, contatoSel ? FILTROS_CONTATO[contatoSel].rotulo : "", textoPerfil()].filter(Boolean).join(" + ") || "toda a carteira";
+  d.innerHTML = '<div class="fl-topo"><h3><span>📣 Fila de contato · '+filaLeads.length+'</span><button type="button" class="btn" data-fl-fechar>✕ fechar</button></h3><small>'+esc(quais)+'</small>'+
+    '<div class="fl-modelos">'+MODELOS_MSG.map((m,i) => '<button type="button" class="btn" data-fl-modelo="'+i+'">'+m[0]+'</button>').join("")+'</div>'+
+    '<textarea id="fl-msg" aria-label="mensagem"></textarea><small>{saudacao} vira Bom dia / Boa tarde / Boa noite · {loja} vira o nome da loja. Envie um por um e não cite concorrente pelo nome. Muitas mensagens iguais para quem nunca respondeu podem bloquear o número.</small><small id="fl-resumo"></small></div><div class="fl-lista" id="fl-lista"></div>';
+  $("#fl-msg").value = guardada || MODELOS_MSG[0][1];
+  desenhaFila();
+  if(!d.open) d.showModal();
+}
+$("#btn-perfil").addEventListener("click", () => { const el = $("#painel-perfil"); el.hidden = !el.hidden; montaPainelPerfil(); });
+$("#painel-perfil").addEventListener("change", e => {
+  const c = e.target.dataset && e.target.dataset.pf; if(!c) return;
+  e.target.checked ? perfilSel[c].add(e.target.value) : perfilSel[c].delete(e.target.value);
+  aplicaPerfil();
+});
+document.addEventListener("click", e => {
+  const a = e.target.closest("[data-pf-acao]");
+  if(a){
+    if(a.dataset.pfAcao === "limpar"){ limpaPerfil(); aplicaPerfil(); }
+    if(a.dataset.pfAcao === "fila") abrirFila();
+    if(a.dataset.pfAcao === "lista"){ $("#painel-perfil").hidden = true; const el = $("#lista-perfil_prospects") || $("#lista-carteira"); if(el){ alternaLista(el, false); el.scrollIntoView({block:"start"}); } }
+    return;
+  }
+  const tira = e.target.closest("button[data-tira-perfil]");
+  if(tira){ const [c, k] = tira.dataset.tiraPerfil.split("|"); perfilSel[c].delete(k); aplicaPerfil(); return; }
+  if(e.target.closest("[data-fl-fechar]")){ $("#dlg-fila").close(); return; }
+  const m = e.target.closest("[data-fl-modelo]");
+  if(m){ $("#fl-msg").value = MODELOS_MSG[+m.dataset.flModelo][1]; try { localStorage.setItem(chaveMsg(), $("#fl-msg").value); } catch(err){} desenhaFila(); return; }
+  const z = e.target.closest("[data-fl-zap]");
+  if(z){ const lead = +z.dataset.flZap, r = cartPorLead[lead]; if(r) z.href = linkFila(r); const s = leFeitos(); s.add(lead); gravaFeitos(s); setTimeout(desenhaFila, 300); return; }
+  const f = e.target.closest("[data-fl-feito]");
+  if(f){ const lead = +f.dataset.flFeito, s = leFeitos(); s.has(lead) ? s.delete(lead) : s.add(lead); gravaFeitos(s); desenhaFila(); }
+});
+document.addEventListener("input", e => { if(e.target.id === "fl-msg"){ try { localStorage.setItem(chaveMsg(), e.target.value); } catch(err){} } });
 function montaOpcoesContato(listas){
   const sel = $("#filtro-contato"); if(!sel) return;
   const base = (listas.carteira || []).filter(r => !regioesSel.size || bateFiltro(r));
@@ -953,10 +1107,11 @@ function listasFiltradas(listas){
   zapPorLead = {}; (listas.carteira || []).forEach(r => { if(r.zap) zapPorLead[r.lead] = r.zap; });
   cartPorLead = {}; (listas.carteira || []).forEach(r => { cartPorLead[r.lead] = r; });
   fichaPorLead = {}; (listas.perfil_prospects || []).forEach(r => { if(r.ficha) fichaPorLead[r.lead] = r.ficha; });
-  if(!regioesSel.size && !contatoSel) return listas;
+  perfilPorLead = {}; (listas.perfil_prospects || []).forEach(r => { perfilPorLead[r.lead] = r; });
+  if(!regioesSel.size && !contatoSel && !temPerfilSel()) return listas;
   const out = {};
   for(const k of Object.keys(listas)){
-    out[k] = (k === "por_regiao") ? listas[k] : (listas[k] || []).filter(r => (!regioesSel.size || bateFiltro(r)) && bateContato(r));
+    out[k] = (k === "por_regiao") ? listas[k] : (listas[k] || []).filter(r => (!regioesSel.size || bateFiltro(r)) && bateContato(r) && batePerfil(r));
   }
   const c = {};
   (out.carteira || []).forEach(r => { const e = r.estagio || ""; c[e] = c[e] || {estagio:e, prospects:0, com_zap:0, cotacao:0}; c[e].prospects++; if(r.zap && !r.zap_sem) c[e].com_zap++; if(temCot(r)) c[e].cotacao++; });
@@ -982,9 +1137,11 @@ function renderListas(listas){
   LISTAS_BRUTAS = listas;
   // v38: números dos cards contam todo mundo da região escolhida (sem o filtro de contato/temperatura); as listas seguem o filtro
   const contatoGuardado = contatoSel; contatoSel = "";
+  const perfilGuardado = GRUPOS_PERFIL.map(([c]) => perfilSel[c]); GRUPOS_PERFIL.forEach(([c]) => perfilSel[c] = new Set());   // v46: cards sem o filtro de perfil
   const Lr = listasFiltradas(listas);
   contatoSel = contatoGuardado;
-  const L = contatoSel ? listasFiltradas(listas) : Lr;
+  GRUPOS_PERFIL.forEach(([c], i) => perfilSel[c] = perfilGuardado[i]);
+  const L = (contatoSel || temPerfilSel()) ? listasFiltradas(listas) : Lr;
   // v40: lista "Em negociação" = marcador COTAÇÃO ou estágio Em Negociação (sai da carteira já filtrada)
   const comNeg = X => { X.em_negociacao = (X.carteira || []).filter(r => (!!r.ultima_cotacao && diasDesde(r.ultima_cotacao) <= 90) || /negocia/i.test(r.estagio || "")); };   // v41: cotação desta representada (90 dias), não o marcador COT
   // v44: cotou e não fechou = cotação em aberto nos últimos 30 dias, sem pedido confirmado depois (mesma regra do Copiloto de Vendas); em qualquer estágio, mais recente primeiro
@@ -1007,6 +1164,7 @@ function renderListas(listas){
   }
   guardaFiltros();
   montaOpcoesContato(listas);
+  montaPainelPerfil();   // v46
   // números de cima saem das próprias listas: assim batem com a região escolhida
   const n = k => (Lr[k] || []).length;
   const cart = Lr.carteira || [];
@@ -1040,7 +1198,7 @@ function renderListas(listas){
   const topReg = (Lr.por_regiao || []).filter(r => r.regiao && ((!regioesSel.size) || (Lr.carteira || []).some(c => c.regiao === r.regiao))).sort((a,b) => (b.prospects||0) - (a.prospects||0))[0];
   $$('[data-k="top_regiao_qtd"]').forEach(el => el.textContent = topReg ? fmtInt(topReg.prospects) : "–");
   const nomeTop = $("#top-regiao-nome"); if(nomeTop) nomeTop.textContent = topReg ? topReg.regiao : "—";
-  const temFiltro = regioesSel.size || contatoSel;
+  const temFiltro = regioesSel.size || contatoSel || temPerfilSel();
   const btF = $("#busca-tira-filtro"); if(btF) btF.style.display = temFiltro ? "" : "none";
   const fa = $("#filtro-aviso");
   if(fa){
@@ -1048,7 +1206,8 @@ function renderListas(listas){
     fa.innerHTML = temFiltro ? '📍 Mostrando só '+
       [...regioesSel].sort(ordemFiltro).map(r => '<span class="chip-reg"><b>'+esc(rotuloFiltro(r))+'</b><button class="no-print" data-tira-reg="'+esc(r)+'" title="tirar">✕</button></span>').join(" ")+
       (contatoSel ? ' <span class="chip-reg"><b>'+esc(FILTROS_CONTATO[contatoSel].rotulo)+'</b><button class="no-print" data-tira-contato="1" title="tirar">✕</button></span>' : '')+
-      ' — '+(L.carteira || []).length+' prospects, '+(L.atividades || []).length+' atividades. <button class="btn no-print" id="filtro-limpar">✕ ver todas</button>' : "";
+      chipsPerfil().map(x => ' <span class="chip-reg"><b>'+esc(x.texto)+'</b><button class="no-print" data-tira-perfil="'+x.campo+'|'+esc(x.chave)+'" title="tirar">✕</button></span>').join("")+
+      ' — '+(L.carteira || []).length+' prospects, '+(L.atividades || []).length+' atividades. <button class="btn btn-fila no-print" data-pf-acao="fila">📣 Contatar estes</button> <button class="btn no-print" id="filtro-limpar">✕ ver todas</button>' : "";
   }
   syncPrintPageStyle();
   const box = $("#listbox"); box.innerHTML = "";
@@ -1102,8 +1261,8 @@ function montarCard(k, titulo, cor, rows, pre, sortavel){
     const card = document.createElement("div"); card.className = "listcard" + (pre+k === alvoImpressao ? " print-alvo" : ""); card.id = pre+k;
     const h = document.createElement("div"); h.className = "lc-h" + (cor ? " lc-h-"+cor : "");
     // v36: filtro ligado aparece no título da lista (que fica grudado no topo ao rolar); clicar tira o filtro
-    const filtroTxt = (pre === "lista-" && !LISTAS_RESUMO.has(k) && (regioesSel.size || contatoSel))
-      ? [...regioesSel].sort(ordemFiltro).map(rotuloFiltro).concat(contatoSel ? [FILTROS_CONTATO[contatoSel].rotulo] : []).join(" + ") : "";
+    const filtroTxt = (pre === "lista-" && !LISTAS_RESUMO.has(k) && (regioesSel.size || contatoSel || temPerfilSel()))
+      ? [...regioesSel].sort(ordemFiltro).map(rotuloFiltro).concat(contatoSel ? [FILTROS_CONTATO[contatoSel].rotulo] : []).concat(chipsPerfil().map(x => x.texto)).join(" + ") : "";
     h.innerHTML = '<span>'+titulo+(filtroTxt ? ' <button type="button" class="lc-filtro no-print" title="Tirar o filtro">filtro: '+esc(filtroTxt)+' ✕</button>' : '')+'</span><span class="lc-h-dir">'+
       (pre === "lista-" && rows.length ? '<button class="btn-print no-print" data-print="'+pre+k+'" title="Imprimir só esta lista">🖨 Imprimir esta lista</button>' : '')+
       '<span class="n">'+rows.length+'</span></span>';
@@ -1626,7 +1785,7 @@ function applyEmpresaUI(){
 function syncPrintPageStyle(){
   const chipTxt = ($("#chip-co")?.textContent || "").trim();
   const dataTxt = $("#hoje")?.textContent || "";
-  const texto = ("Copiloto de Prospects — Caça · " + (tituloImpressao ? tituloImpressao.replace(/^📍\s*/, "") + " · " : "") + (regiaoSel ? "📍 " + regiaoSel + " · " : "") + (contatoSel ? FILTROS_CONTATO[contatoSel].rotulo + " · " : "") + chipTxt + (dataTxt && dataTxt !== "—" ? " · " + dataTxt : "")).replace(/"/g,'\\"');
+  const texto = ("Copiloto de Prospects — Caça · " + (tituloImpressao ? tituloImpressao.replace(/^📍\s*/, "") + " · " : "") + (regiaoSel ? "📍 " + regiaoSel + " · " : "") + (contatoSel ? FILTROS_CONTATO[contatoSel].rotulo + " · " : "") + (temPerfilSel() ? textoPerfil() + " · " : "") + chipTxt + (dataTxt && dataTxt !== "—" ? " · " + dataTxt : "")).replace(/"/g,'\\"');
   const rodape = ($(".updated")?.textContent || "").trim().replace(/"/g,'\\"');
   const cor = empresa === "BNZ" ? "#2a78d6" : (empresa === "CIAPLAC" ? "#eb6834" : (empresa === "BB" ? "#8a5cd1" : "#555"));
   const el = $("#print-page-style");
@@ -1794,7 +1953,7 @@ document.addEventListener("click", e => {
   if(!tira && !tiraContato && !e.target.closest("#filtro-limpar, #busca-tira-filtro, .lc-filtro")) return;
   if(tira) regioesSel.delete(tira.dataset.tiraReg);
   else if(tiraContato) contatoSel = "";
-  else { regioesSel.clear(); contatoSel = ""; }
+  else { regioesSel.clear(); contatoSel = ""; limpaPerfil(); }
   atualizaTextoRegioes();
   selAtiv.clear();
   montaOpcoesRegiao(LISTAS_BRUTAS);
@@ -1821,7 +1980,7 @@ applyEmpresaUI();
 /* v34: "Ocultar placar" fica lembrado no navegador. Filtro e posição da tela ficam guardados só nesta aba:
    se o Chrome recarregar a aba enquanto ela está em outra tela, volta igual. Fechou a aba, abre limpo (regra da região) */
 function guardaFiltros(){
-  try { sessionStorage.setItem("pp_filtros", JSON.stringify({regioes:[...regioesSel], contato:contatoSel})); } catch(e){}
+  try { sessionStorage.setItem("pp_filtros", JSON.stringify({regioes:[...regioesSel], contato:contatoSel, perfil:Object.fromEntries(GRUPOS_PERFIL.map(([c]) => [c, [...perfilSel[c]]]))})); } catch(e){}
 }
 function aplicaPlacar(){
   document.body.classList.toggle("sem-placar", semPlacar);
@@ -1852,7 +2011,7 @@ try { listasRecolhidas = new Set(JSON.parse(localStorage.getItem("pp_recolhidas"
 try { semPlacar = localStorage.getItem("pp_sem_placar") === "1"; } catch(e){}
 try {
   const f = JSON.parse(sessionStorage.getItem("pp_filtros") || "null");
-  if(f){ (f.regioes || []).forEach(r => regioesSel.add(r)); contatoSel = f.contato || ""; atualizaTextoRegioes(); }
+  if(f){ (f.regioes || []).forEach(r => regioesSel.add(r)); contatoSel = f.contato || ""; GRUPOS_PERFIL.forEach(([c]) => ((f.perfil || {})[c] || []).forEach(k => perfilSel[c].add(k))); atualizaTextoRegioes(); }
   posSalva = Number(sessionStorage.getItem("pp_rolagem")) || 0;
 } catch(e){}
 try { history.scrollRestoration = "manual"; } catch(e){}
