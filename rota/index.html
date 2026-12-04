@@ -62,9 +62,7 @@
   .wrap{max-width:1400px;margin:0 auto;padding:max(10px,env(safe-area-inset-top)) 16px 110px}
 
   .masthead{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:4px 16px;padding-bottom:8px;border-bottom:3px solid var(--ink)}
-  body[data-empresa="BNZ"] .masthead{border-bottom-color:var(--bnz-edge)}
-  body[data-empresa="CIAPLAC"] .masthead{border-bottom-color:var(--ciaplac-edge)}
-  body[data-empresa="BB"] .masthead{border-bottom-color:var(--bb-edge)}
+  body.emp-cor .masthead{border-bottom-color:var(--emp-edge)}   /* v17: cor da empresa escolhida (vem dos dados, sem lista fixa) */
   .masthead h1{font-family:"Archivo",sans-serif;font-weight:700;font-size:clamp(1.05rem,4vw,1.5rem);letter-spacing:-.01em;margin:0}
   .masthead h1 span{color:var(--ink-soft);font-weight:600}
   .meta{display:flex;flex-wrap:wrap;align-items:center;justify-content:flex-end;gap:6px 10px;font-size:.72rem;color:var(--ink-soft)}
@@ -83,9 +81,7 @@
   .seg button{font:inherit;font-family:"Archivo",sans-serif;font-weight:600;font-size:.76rem;padding:6px 13px;border:0;border-left:1px solid var(--hair);background:transparent;color:var(--ink-soft);cursor:pointer}
   .seg button:first-child{border-left:0}
   .seg button.on{background:var(--blue-bg);color:var(--blue-ink)}
-  .seg button[data-emp="BNZ"].on{background:var(--bnz-bg);color:var(--bnz-ink)}
-  .seg button[data-emp="CIAPLAC"].on{background:var(--ciaplac-bg);color:var(--ciaplac-ink)}
-  .seg button[data-emp="BB"].on{background:var(--bb-bg);color:var(--bb-ink)}
+  .seg button[data-emp]:not([data-emp=""]).on{background:var(--c-bg);color:var(--c-ink)}   /* v17: cores por empresa vêm do JS */
   .seg button[data-tipo="cliente"].on{background:#fff0e0;color:#a24f00}
   .seg button[data-tipo="prospect"].on{background:var(--purple-bg);color:var(--purple-ink)}
   select.filtro,input.busca{font:inherit;font-size:.76rem;padding:6px 10px;border:1px solid var(--hair);border-radius:8px;background:var(--surface);color:var(--ink)}
@@ -252,7 +248,7 @@
 
 <div class="wrap">
   <header class="masthead">
-    <h1 title="Escolha a região, marque quem visitar e abra a rota no Google Maps ou no Waze.">Rota de Visitas <span>— quem está no caminho</span><small class="versao">v15</small></h1>
+    <h1 title="Escolha a região, marque quem visitar e abra a rota no Google Maps ou no Waze.">Rota de Visitas <span>— quem está no caminho</span><small class="versao">v17</small></h1>
     <div class="meta">
       <a id="link-clientes" href="../">← Copiloto de Vendas</a>
       <a id="link-prospects" href="../prospects/">Copiloto de Prospects</a>
@@ -270,9 +266,6 @@
 
   <div class="topbar">
     <div class="seg" id="seg-emp">
-      <button data-emp="BB">BB</button>
-      <button data-emp="BNZ">BNZ</button>
-      <button data-emp="CIAPLAC">CIAPLAC</button>
       <button data-emp="">Total</button>
     </div>
     <div class="seg" id="seg-tipo">
@@ -317,7 +310,7 @@
       <div class="dica-zoom" id="dica-zoom">Para dar zoom: segure <b>Ctrl</b> e role, ou use os botões + e −</div>
     </div>
     <div id="lista"></div>
-    <p class="rodape">Rota de Visitas v13 · por <a href="https://instagram.com/pessoaco" target="_blank" rel="noopener">@pessoaco</a></p>
+    <p class="rodape">Rota de Visitas v17 · criado em 02/10/26 · última atualização: <span id="ultima-atualizacao">—</span> · por <a href="https://instagram.com/pessoaco" target="_blank" rel="noopener">@pessoaco</a></p>
   </div>
 </div>
 
@@ -384,7 +377,7 @@ let rota = new Set(JSON.parse(ler("rv_rota", "[]")));   // ids escolhidos para a
   if(p.has("estado")) estadoSel = p.get("estado").toUpperCase();
   if(p.has("regioes")) regioesSel = new Set(p.get("regioes").split("|").filter(Boolean));
   if(["cliente", "prospect", "todos"].includes(p.get("tipo"))) tipo = p.get("tipo");
-  if(p.has("empresa") && ["", "BB", "BNZ", "CIAPLAC"].includes(p.get("empresa").toUpperCase())) empresa = p.get("empresa").toUpperCase();
+  if(p.has("empresa")) empresa = p.get("empresa").toUpperCase();   // v17: vale o nome que vier nos dados (conferido em resolveEmpresa)
 })();
 let creds = null; try { creds = JSON.parse(localStorage.getItem("pv_auth") || "null"); } catch(e){}
 
@@ -452,11 +445,10 @@ function casaSeletor(i){
 function base(){
   if(!DADOS) return [];
   const termos = busca.split(",").map(semAcento).map(t => t.trim()).filter(t => t.length >= 2);
-  const nomeEmp = ({ BNZ: "BNZ METAIS", CIAPLAC: "CIAPLAC", BB: "BB" })[empresa];   // os dados já vêm das 3 empresas
   // v8: buscando pelo nome, acha a loja em QUALQUER lugar: ignora empresa, tipo, visita, raio e região
   if(termos.length) return DADOS.itens.filter(i => termos.some(t => semAcento(i.nome + " " + i.fantasia).includes(t)));
   return DADOS.itens.filter(i =>
-    (!empresa || i.empresa === nomeEmp) &&
+    (!empresa || i.empresa === empresa) &&
     (tipo === "todos" || i.tipo === tipo) &&
     (!soVisita || i.visita) &&
     (!soAtrasada || (i.visita && i.visita.atrasada)) &&
@@ -776,12 +768,38 @@ async function montarRota(){
   { const d = $("#dlg-rota"); if(!d.open){ d.show(); const w = d.offsetWidth; d.style.left = Math.max(8, (innerWidth - w) / 2) + "px"; d.style.top = "80px"; } }   // v13: janela solta (nao bloqueia o mapa)
 }
 
+/* ---- v17: empresas automáticas — os botões nascem da lista que o fluxo devolve (data.empresas) ---- */
+const COR_FIXA = { "BNZ METAIS": "bnz", "CIAPLAC": "ciaplac", "BB": "bb" };   // só as cores de sempre; empresa nova ganha cor automática
+function corEmpresa(nome){
+  const k = COR_FIXA[String(nome).toUpperCase()];
+  if(k) return { bg: "var(--" + k + "-bg)", ink: "var(--" + k + "-ink)", edge: "var(--" + k + "-edge)" };
+  let h = 0; for(const ch of String(nome)) h = (h * 31 + ch.charCodeAt(0)) % 360;
+  const edge = "hsl(" + h + " 55% 45%)";
+  return { bg: "color-mix(in srgb, " + edge + " 18%, var(--surface))", ink: "var(--ink)", edge };
+}
+function resolveEmpresa(lista){
+  const e = String(empresa || "").toUpperCase().trim();
+  if(!e) return "";
+  const achada = lista.find(n => n.toUpperCase() === e) || lista.find(n => n.toUpperCase().startsWith(e + " "));   // "BNZ" guardado de antes vira "BNZ METAIS"
+  return achada || "";
+}
+function montaBotoesEmpresa(lista){
+  const curtos = lista.map(n => n.split(" ")[0]);
+  $("#seg-emp").innerHTML = lista.map((n, i) => {
+    const c = corEmpresa(n), rot = curtos.filter(x => x === curtos[i]).length === 1 ? curtos[i] : n;
+    return '<button data-emp="' + esc(n) + '" title="' + esc(n) + '" style="--c-bg:' + c.bg + ';--c-ink:' + c.ink + ';--c-edge:' + c.edge + '">' + esc(rot) + '</button>';
+  }).join("") + '<button data-emp="">Total</button>';
+  empresa = resolveEmpresa(lista);
+  aplicaUI();
+}
+
 /* ---- eventos ---- */
 function aplicaUI(){
   $$("#seg-emp button").forEach(b => b.classList.toggle("on", (b.dataset.emp || "") === empresa));
   $$("#seg-tipo button").forEach(b => b.classList.toggle("on", b.dataset.tipo === tipo));
   $$("#seg-agrupa button").forEach(b => b.classList.toggle("on", b.dataset.agrupa === agrupa));
   document.body.setAttribute("data-empresa", empresa);
+  { const b = $("#seg-emp button.on[data-emp]:not([data-emp=\"\"])"); document.body.classList.toggle("emp-cor", !!b); if(b) document.body.style.setProperty("--emp-edge", b.style.getPropertyValue("--c-edge")); }
 }
 $("#seg-agrupa").addEventListener("click", e => { const b = e.target.closest("button[data-agrupa]"); if(!b) return;
   agrupa = b.dataset.agrupa; gravar("rv_agrupa", agrupa); aplicaUI(); desenhaLista(filtrados()); });
@@ -855,9 +873,9 @@ document.addEventListener("click", e => {
 });
 $("#btn-limpar-rota").addEventListener("click", () => { rota.clear(); render(); });
 /* ---- impressão: cabeçalho com os filtros, rodapé com versão + @pessoaco + "página X de Y" ---- */
-const VERSAO = "v15";
+const VERSAO = "v17";
 function textoFiltros(){
-  const emp = empresa === "BNZ" ? "BNZ METAIS" : (empresa || "BB · BNZ · CIAPLAC");
+  const emp = empresa || ((DADOS && DADOS.empresas) ? DADOS.empresas.join(" · ") : "Todas as empresas");
   const tp = tipo === "cliente" ? "Clientes" : (tipo === "prospect" ? "Prospects" : "Clientes e prospects");
   const lugar = [estadoSel ? (NOME_UF[estadoSel] || estadoSel) : "", [...regioesSel].map(r => r === SEM_REG ? "Sem região" : r).join(", "), destino].filter(Boolean).join(" · ");
   const hoje = new Date().toLocaleDateString("pt-BR", {day:"2-digit", month:"2-digit", year:"2-digit"});
@@ -929,6 +947,7 @@ async function load(){
     if(data.erro){ try { localStorage.removeItem("pv_auth"); } catch(e){} mostraLogin("Usuário ou senha errado."); return; }
     if(data.erro_servidor) throw new Error(data.erro_servidor);
     DADOS = data;
+    montaBotoesEmpresa(data.empresas || []);   // v17
     // sugestões do "Para onde?": estados que existem na carteira + regiões
     const NOME_UF = { RJ: "Rio de Janeiro", SP: "São Paulo (estado)", MG: "Minas Gerais", ES: "Espírito Santo", PR: "Paraná", SC: "Santa Catarina", RS: "Rio Grande do Sul", GO: "Goiás", MS: "Mato Grosso do Sul", BA: "Bahia" };
     const ufs = [...new Set(data.itens.map(i => i.uf).filter(u => NOME_UF[u]))].sort();
@@ -938,8 +957,9 @@ async function load(){
     CIDADES = new Set(data.itens.map(i => semAcento(i.cidade).replace(/\s+/g, " ").trim()).filter(Boolean));
     $("#loading").hidden = true; $("#content").hidden = false;
     render();
-    const hora = new Date(data.atualizado_em).toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" });
-    setStatus(null, "ao vivo · " + hora);
+    const dia = new Date(data.atualizado_em || Date.now()).toLocaleDateString("pt-BR", { day: "2-digit", month: "2-digit", year: "2-digit" });   // v16: so a DATA, sem hora
+    $("#ultima-atualizacao").textContent = dia;
+    setStatus(null, "ao vivo · " + dia);
   }catch(err){
     clearTimeout(to);
     const semNet = err instanceof TypeError && navigator.onLine === false;
