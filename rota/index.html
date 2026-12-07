@@ -248,7 +248,7 @@
 
 <div class="wrap">
   <header class="masthead">
-    <h1 title="Escolha a região, marque quem visitar e abra a rota no Google Maps ou no Waze.">Rota de Visitas <span>— quem está no caminho</span><small class="versao">v17</small></h1>
+    <h1 title="Escolha a região, marque quem visitar e abra a rota no Google Maps ou no Waze.">Rota de Visitas <span>— quem está no caminho</span><small class="versao">v18</small></h1>
     <div class="meta">
       <a id="link-clientes" href="../">← Copiloto de Vendas</a>
       <a id="link-prospects" href="../prospects/">Copiloto de Prospects</a>
@@ -310,7 +310,7 @@
       <div class="dica-zoom" id="dica-zoom">Para dar zoom: segure <b>Ctrl</b> e role, ou use os botões + e −</div>
     </div>
     <div id="lista"></div>
-    <p class="rodape">Rota de Visitas v17 · criado em 02/10/26 · última atualização: <span id="ultima-atualizacao">—</span> · por <a href="https://instagram.com/pessoaco" target="_blank" rel="noopener">@pessoaco</a></p>
+    <p class="rodape">Rota de Visitas v18 · criado em 02/10/26 · última atualização: <span id="ultima-atualizacao">—</span> · por <a href="https://instagram.com/pessoaco" target="_blank" rel="noopener">@pessoaco</a></p>
   </div>
 </div>
 
@@ -333,6 +333,7 @@
   <div class="acoes-final"><button class="btn" id="btn-fechar-rota">Fechar</button></div>
 </dialog>
 
+<script src="https://pessoaco.github.io/Kpis/link/sessao.js?v=1"></script>
 <script>
 /* ============================================================================
    CONFIGURAÇÃO
@@ -873,7 +874,7 @@ document.addEventListener("click", e => {
 });
 $("#btn-limpar-rota").addEventListener("click", () => { rota.clear(); render(); });
 /* ---- impressão: cabeçalho com os filtros, rodapé com versão + @pessoaco + "página X de Y" ---- */
-const VERSAO = "v17";
+const VERSAO = "v18";
 function textoFiltros(){
   const emp = empresa || ((DADOS && DADOS.empresas) ? DADOS.empresas.join(" · ") : "Todas as empresas");
   const tp = tipo === "cliente" ? "Clientes" : (tipo === "prospect" ? "Prospects" : "Clientes e prospects");
