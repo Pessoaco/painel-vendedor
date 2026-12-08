@@ -228,6 +228,7 @@
   .multi .ops{position:absolute;z-index:2000;top:calc(100% + 4px);left:0;background:#fff;color:#222;border:1px solid #ccc;border-radius:8px;box-shadow:0 6px 18px rgba(0,0,0,.18);padding:6px;min-width:240px;max-width:90vw;max-height:300px;overflow:auto}
   .multi .ops label{display:flex;gap:8px;align-items:center;padding:6px 8px;font-size:.8rem;cursor:pointer}
   .item .linha{flex-wrap:wrap}
+  #linha-rota .partida{flex:3 1 460px} #linha-rota .partida input.busca{flex:1 1 auto;max-width:none;width:100%}
 </style>
 </head>
 <body>
@@ -254,7 +255,7 @@
 
 <div class="wrap">
   <header class="masthead">
-    <h1 title="Escolha a região, marque quem visitar e abra a rota no Google Maps ou no Waze.">Rota de Visitas <span>— quem está no caminho</span><small class="versao">v27</small></h1>
+    <h1 title="Escolha a região, marque quem visitar e abra a rota no Google Maps ou no Waze.">Rota de Visitas <span>— quem está no caminho</span><small class="versao">v29</small></h1>
     <div class="meta">
       <a id="link-clientes" href="../">← Copiloto de Vendas</a>
       <a id="link-prospects" href="../prospects/">Copiloto de Prospects</a>
@@ -334,7 +335,7 @@
       <button class="btn" id="btn-sel-nenhum" type="button">☐ Desmarcar todos</button>
     </div>
     <div id="lista"></div>
-    <p class="rodape">Rota de Visitas v27 · criado em 02/10/26 · última atualização: <span id="ultima-atualizacao">—</span> · por <a href="https://instagram.com/pessoaco" target="_blank" rel="noopener">@pessoaco</a></p>
+    <p class="rodape">Rota de Visitas v29 · criado em 02/10/26 · última atualização: <span id="ultima-atualizacao">—</span> · por <a href="https://instagram.com/pessoaco" target="_blank" rel="noopener">@pessoaco</a></p>
   </div>
 </div>
 
@@ -412,6 +413,12 @@ const alvoNav = i => (i.lat && i.lng && !i.aprox) ? (i.lat + "," + i.lng) : (i.e
 const noCelular = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
 const linkZap = u => noCelular ? u : String(u).replace(/^https:\/\/wa\.me\/(\d+)$/, "https://web.whatsapp.com/send?phone=$1");
 document.addEventListener("click", e => { const z = !noCelular && e.target.closest && e.target.closest("a.ic.zap"); if(z){ e.preventDefault(); window.open(linkZap(z.href), "_blank", "noopener"); } }, true);
+// v28: endereço digitado vale para o Google Maps mesmo sem clicar em "Usar"
+document.addEventListener("click", e => {
+  const a = e.target.closest && e.target.closest("a.ic.rota"), t = a && $("#partida-txt").value.trim();
+  if(!t) return;
+  e.preventDefault(); const u = new URL(a.href); u.searchParams.set("origin", t); window.open(u.toString(), "_blank", "noopener");
+}, true);
 // v23: o Maps recebe o NOME digitado ("Hortolândia, SP"); com a coordenada do centro ele mostrava um ponto qualquer da cidade
 const textoPartida = () => partida.nome;
 // v19: com "Partir de" preenchido, a seta do Maps sai dele; vazio = o Maps usa o GPS. O Waze sai sempre de onde a pessoa está.
@@ -427,7 +434,7 @@ const linkLoja = i => 'https://www.google.com/maps/search/?api=1&query=' + encod
 const botoes = i =>
   (i.zap ? '<a class="ic zap" href="' + esc(i.zap) + '" target="_blank" rel="noopener" title="WhatsApp do comprador"><svg class="ico"><use href="#i-whats"/></svg></a>' : "") +
   (i.instagram ? '<a class="ic insta" href="' + esc(linkInsta(i)) + '" target="_blank" rel="noopener" title="Instagram @' + esc(i.instagram) + '"><svg class="ico"><use href="#i-insta"/></svg></a>'
-               : '<a class="ic busca" href="' + esc(linkBuscaInsta(i)) + '" target="_blank" rel="noopener" title="Procurar o Instagram desta loja (sem @ gravado)"><svg class="ico"><use href="#i-lupa"/></svg></a>') +
+               : '') +
   '<a class="ic maps" href="' + esc(linkLoja(i)) + '" target="_blank" rel="noopener" title="Ver a loja no Google Maps (fachada e fotos)"><svg class="ico"><use href="#i-mapa"/></svg></a>' +
   '<a class="ic rota" href="' + esc(linkMaps(i)) + '" target="_blank" rel="noopener" title="Rota até a loja no Google Maps"><svg class="ico"><use href="#i-rota"/></svg></a>' +
   '<a class="ic waze" href="' + esc(linkWaze(i)) + '" target="_blank" rel="noopener" title="Rota até a loja no Waze"><svg class="ico"><use href="#i-carro"/></svg></a>';
@@ -867,6 +874,7 @@ function ordenaProximos(paradas, inicio){
 async function montarRota(){
   const paradas = DADOS.itens.filter(i => rota.has(i.id));
   if(!paradas.length) return;
+  if($("#partida-txt").value.trim()) await usarPartida();
   $("#btn-montar-rota").disabled = true; $("#btn-montar-rota").textContent = "localizando…";
   const aqui = await posicaoInicial();
   $("#btn-montar-rota").disabled = false; $("#btn-montar-rota").textContent = "Montar rota";
@@ -1027,7 +1035,7 @@ document.addEventListener("click", e => {
 });
 $("#btn-limpar-rota").addEventListener("click", () => { rota.clear(); render(); });
 /* ---- impressão: cabeçalho com os filtros, rodapé com versão + @pessoaco + "página X de Y" ---- */
-const VERSAO = "v27";
+const VERSAO = "v29";
 function textoFiltros(){
   const emp = empresa || ((DADOS && DADOS.empresas) ? DADOS.empresas.join(" · ") : "Todas as empresas");
   const tp = tipo === "cliente" ? "Clientes" : (tipo === "prospect" ? "Prospects" : "Clientes e prospects");
