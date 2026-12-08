@@ -248,7 +248,7 @@
 
 <div class="wrap">
   <header class="masthead">
-    <h1 title="Escolha a região, marque quem visitar e abra a rota no Google Maps ou no Waze.">Rota de Visitas <span>— quem está no caminho</span><small class="versao">v18</small></h1>
+    <h1 title="Escolha a região, marque quem visitar e abra a rota no Google Maps ou no Waze.">Rota de Visitas <span>— quem está no caminho</span><small class="versao">v19</small></h1>
     <div class="meta">
       <a id="link-clientes" href="../">← Copiloto de Vendas</a>
       <a id="link-prospects" href="../prospects/">Copiloto de Prospects</a>
@@ -309,8 +309,9 @@
       <div class="mapa-btns"><button class="btn" id="btn-imprimir-mapa" type="button" title="Imprimir só o mapa, numa folha deitada">🖨 Imprimir só o mapa</button><button class="btn" id="btn-mapa-cheio" type="button" title="Mostrar só o mapa na tela inteira (bom pra tirar print)">⛶ Mapa em tela cheia</button></div>
       <div class="dica-zoom" id="dica-zoom">Para dar zoom: segure <b>Ctrl</b> e role, ou use os botões + e −</div>
     </div>
+    <p class="no-print" style="font-size:.78rem;color:var(--ink-soft);margin:8px 0">Para ir a <b>um cliente só</b>: na lista abaixo, toque na seta (Google Maps) ou no carro (Waze). A seta sai do "Partir de", se preenchido; o Waze sai de onde você está.</p>
     <div id="lista"></div>
-    <p class="rodape">Rota de Visitas v18 · criado em 02/10/26 · última atualização: <span id="ultima-atualizacao">—</span> · por <a href="https://instagram.com/pessoaco" target="_blank" rel="noopener">@pessoaco</a></p>
+    <p class="rodape">Rota de Visitas v19 · criado em 02/10/26 · última atualização: <span id="ultima-atualizacao">—</span> · por <a href="https://instagram.com/pessoaco" target="_blank" rel="noopener">@pessoaco</a></p>
   </div>
 </div>
 
@@ -384,14 +385,15 @@ let creds = null; try { creds = JSON.parse(localStorage.getItem("pv_auth") || "n
 
 /* ---- links para navegar / falar ---- */
 const alvoNav = i => (i.lat && i.lng && !i.aprox) ? (i.lat + "," + i.lng) : (i.endereco || (i.cidade + " " + i.uf));
-const linkMaps = i => "https://www.google.com/maps/dir/?api=1&travelmode=driving&destination=" + encodeURIComponent(alvoNav(i));
+// v19: com "Partir de" preenchido, a seta do Maps sai dele; vazio = o Maps usa o GPS. O Waze sai sempre de onde a pessoa está.
+const linkMaps = i => "https://www.google.com/maps/dir/?api=1&travelmode=driving" + (partida ? "&origin=" + encodeURIComponent(partida.pos.join(",")) : "") + "&destination=" + encodeURIComponent(alvoNav(i));
 const linkWaze = i => (i.lat && i.lng && !i.aprox) ? "https://waze.com/ul?ll=" + i.lat + "," + i.lng + "&navigate=yes"
                                                     : "https://waze.com/ul?q=" + encodeURIComponent(alvoNav(i)) + "&navigate=yes";
 // v4: ver a loja = busca o NOME da loja + cidade no Google Maps (abre a ficha com fotos, fachada e avaliações)
 // v5 PADRAO DE ICONES (igual Copiloto de Prospects): camera = Instagram | lupa = procurar Instagram | alfinete = ver a loja (fachada) | seta = rota Google Maps | carro = Waze
 const linkInsta = i => 'https://www.instagram.com/' + encodeURIComponent(i.instagram) + '/';
 const linkBuscaInsta = i => 'https://www.google.com/search?q=' + encodeURIComponent('site:instagram.com "' + String(i.fantasia || i.nome).trim() + '" ' + (cidNome(i.cidade) || ''));
-const linkLoja = i => 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent([i.fantasia || i.nome, i.endereco ? String(i.endereco).split(',')[0] : '', cidNome(i.cidade), i.uf].filter(Boolean).join(' '));
+const linkLoja = i => 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent([i.fantasia || String(i.nome).split(" · ")[0], i.endereco ? String(i.endereco).split(',')[0] : '', cidNome(i.cidade), i.uf].filter(Boolean).join(' '));
 // mesmo ícone de WhatsApp do Copiloto (verde); Foto = câmera (ver a loja); Maps = alfinete, Waze = carro (navegar)
 const botoes = i =>
   (i.zap ? '<a class="ic zap" href="' + esc(i.zap) + '" target="_blank" rel="noopener" title="WhatsApp do comprador"><svg class="ico"><use href="#i-whats"/></svg></a>' : "") +
@@ -633,11 +635,14 @@ function desenhaListaPerto(lista){
 }
 
 function resumo(lista){
-  const cli = lista.filter(i => i.tipo === "cliente").length, pro = lista.length - cli;
+  // v19: 2a loja não conta como outro cliente
+  const principais = lista.filter(i => !i.filial), lojas = lista.length - principais.length;
+  const cli = principais.filter(i => i.tipo === "cliente").length, pro = principais.length - cli;
   const sem = lista.filter(i => !i.lat).length, atr = lista.filter(i => i.visita && i.visita.atrasada).length;
   $("#resumo").innerHTML = '<span><b>' + lista.length + '</b> no filtro</span>' +
     (tipo !== "prospect" ? '<span><b>' + cli + '</b> clientes</span>' : '') +
     (tipo !== "cliente" ? '<span><b>' + pro + '</b> prospects</span>' : '') +
+    (lojas ? '<span title="outros locais de entrega do mesmo cliente"><b>' + lojas + '</b> loja(s) a mais</span>' : '') +
     (atr ? '<span><a href="#" id="lnk-atrasada" title="Mostrar só as visitas atrasadas" style="color:var(--pin-atr);font-weight:600"><b>' + atr + '</b> com visita atrasada</a></span>' : '') +
     (sem ? '<span title="aparecem só na lista, com Maps/Waze pelo endereço"><b>' + sem + '</b> sem ponto no mapa</span>' : '');
 }
@@ -874,7 +879,7 @@ document.addEventListener("click", e => {
 });
 $("#btn-limpar-rota").addEventListener("click", () => { rota.clear(); render(); });
 /* ---- impressão: cabeçalho com os filtros, rodapé com versão + @pessoaco + "página X de Y" ---- */
-const VERSAO = "v18";
+const VERSAO = "v19";
 function textoFiltros(){
   const emp = empresa || ((DADOS && DADOS.empresas) ? DADOS.empresas.join(" · ") : "Todas as empresas");
   const tp = tipo === "cliente" ? "Clientes" : (tipo === "prospect" ? "Prospects" : "Clientes e prospects");
