@@ -248,7 +248,7 @@
 
 <div class="wrap">
   <header class="masthead">
-    <h1 title="Escolha a região, marque quem visitar e abra a rota no Google Maps ou no Waze.">Rota de Visitas <span>— quem está no caminho</span><small class="versao">v19</small></h1>
+    <h1 title="Escolha a região, marque quem visitar e abra a rota no Google Maps ou no Waze.">Rota de Visitas <span>— quem está no caminho</span><small class="versao">v21</small></h1>
     <div class="meta">
       <a id="link-clientes" href="../">← Copiloto de Vendas</a>
       <a id="link-prospects" href="../prospects/">Copiloto de Prospects</a>
@@ -277,16 +277,16 @@
       <button data-agrupa="cidade">Por cidade</button>
       <button data-agrupa="regiao">Por região</button>
     </div>
-    <input type="search" id="destino" class="busca destino" list="lista-destinos" autocomplete="off"
+    <input type="search" id="destino" class="busca destino" autocomplete="off"
            placeholder="📍 Ou digite cidades: Campinas, Valinhos, Louveira…">
     <datalist id="lista-destinos"></datalist>
-    <input type="search" id="busca" class="busca" placeholder="🔎 Buscar cliente…" autocomplete="off">
+    <!-- v21: 1º de onde saio, 2º qual cliente -->
+    <span class="partida" id="partida-box"><input type="search" id="partida-txt" class="busca" placeholder="🏁 Partir de: endereço, hotel, cidade…" autocomplete="off" title="Deixe vazio para usar onde você está agora (GPS)"><datalist id="partida-sugestoes"></datalist><button class="btn" id="btn-partida" type="button">Usar</button><span class="ok" id="partida-ok" hidden></span></span>
+    <input type="search" id="busca" class="busca" placeholder="🔎 Para onde? Buscar cliente…" autocomplete="off">
     <label class="chk-linha"><input type="checkbox" id="so-visita"> só com visita marcada</label>
     <label class="chk-linha"><input type="checkbox" id="so-atrasada"> só visita atrasada</label>
     <!-- v4: perto de mim (usa a localização do aparelho) -->
     <span class="perto"><button class="btn" id="btn-perto" type="button" title="Mostra só quem está perto de onde você está agora">📍 Perto de mim</button><input type="number" class="raio-km" id="raio-perto" list="raio-sugestoes" min="1" max="1000" step="1" value="50" title="Distância em linha reta: digite os km ou escolha da lista"><span class="raio-un">km</span><datalist id="raio-sugestoes"><option value="20"><option value="30"><option value="40"><option value="50"><option value="60"><option value="80"><option value="100"><option value="150"><option value="200"></datalist></span>
-    <!-- v6: Partir de (hotel, escritório, cliente…) - vale para o Perto de mim e para Montar rota -->
-    <span class="partida" id="partida-box"><input type="search" id="partida-txt" class="busca" list="partida-sugestoes" placeholder="🏁 Partir de: endereço, hotel, cidade…" autocomplete="off" title="Deixe vazio para usar onde você está agora (GPS)"><datalist id="partida-sugestoes"></datalist><button class="btn" id="btn-partida" type="button">Usar</button><span class="ok" id="partida-ok" hidden></span></span>
   </div>
   <!-- 1º escolhe o estado, depois marca as regiões dele (botões) -->
   <div class="seletor" id="seletor"></div>
@@ -311,7 +311,7 @@
     </div>
     <p class="no-print" style="font-size:.78rem;color:var(--ink-soft);margin:8px 0">Para ir a <b>um cliente só</b>: na lista abaixo, toque na seta (Google Maps) ou no carro (Waze). A seta sai do "Partir de", se preenchido; o Waze sai de onde você está.</p>
     <div id="lista"></div>
-    <p class="rodape">Rota de Visitas v19 · criado em 02/10/26 · última atualização: <span id="ultima-atualizacao">—</span> · por <a href="https://instagram.com/pessoaco" target="_blank" rel="noopener">@pessoaco</a></p>
+    <p class="rodape">Rota de Visitas v21 · criado em 02/10/26 · última atualização: <span id="ultima-atualizacao">—</span> · por <a href="https://instagram.com/pessoaco" target="_blank" rel="noopener">@pessoaco</a></p>
   </div>
 </div>
 
@@ -393,7 +393,7 @@ const linkWaze = i => (i.lat && i.lng && !i.aprox) ? "https://waze.com/ul?ll=" +
 // v5 PADRAO DE ICONES (igual Copiloto de Prospects): camera = Instagram | lupa = procurar Instagram | alfinete = ver a loja (fachada) | seta = rota Google Maps | carro = Waze
 const linkInsta = i => 'https://www.instagram.com/' + encodeURIComponent(i.instagram) + '/';
 const linkBuscaInsta = i => 'https://www.google.com/search?q=' + encodeURIComponent('site:instagram.com "' + String(i.fantasia || i.nome).trim() + '" ' + (cidNome(i.cidade) || ''));
-const linkLoja = i => 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent([i.fantasia || String(i.nome).split(" · ")[0], i.endereco ? String(i.endereco).split(',')[0] : '', cidNome(i.cidade), i.uf].filter(Boolean).join(' '));
+const linkLoja = i => 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(i.filial ? i.endereco : [i.fantasia || String(i.nome).split(" · ")[0], i.endereco ? String(i.endereco).split(',')[0] : '', cidNome(i.cidade), i.uf].filter(Boolean).join(' '));
 // mesmo ícone de WhatsApp do Copiloto (verde); Foto = câmera (ver a loja); Maps = alfinete, Waze = carro (navegar)
 const botoes = i =>
   (i.zap ? '<a class="ic zap" href="' + esc(i.zap) + '" target="_blank" rel="noopener" title="WhatsApp do comprador"><svg class="ico"><use href="#i-whats"/></svg></a>' : "") +
@@ -693,6 +693,7 @@ async function sugerirLugares(txt){
   try {
     const r = await fetch("https://nominatim.openstreetmap.org/search?format=json&limit=6&countrycodes=br&accept-language=pt-BR&q=" + encodeURIComponent(s));
     const j = await r.json();
+    if($("#partida-txt").value.trim() !== s) return;   // v20: resposta atrasada de um texto antigo
     const dl = $("#partida-sugestoes"); if(!dl) return;
     SUGESTOES = {};
     // mostra só nome + bairro + cidade, sem repetir (a ponte vem em vários trechos com o mesmo nome)
@@ -843,6 +844,34 @@ let timerRaio = null;
 const aplicaRaio = v => { const k = Math.max(1, Math.round(Number(v) || 50)); if(perto && perto.raio !== k){ perto.raio = k; render(); } };
 $("#raio-perto").addEventListener("change", e => aplicaRaio(e.target.value));
 $("#raio-perto").addEventListener("input", e => { clearTimeout(timerRaio); timerRaio = setTimeout(() => aplicaRaio(e.target.value), 600); });
+/* v20: lista de sugestões própria. A do navegador (datalist) escondia "Hortolândia" de quem digitava "hortolandia". */
+function listaPropria(inp, dl, filtra){
+  const box = document.createElement("div"); box.className = "no-print"; box.hidden = true;
+  box.style.cssText = "position:absolute;z-index:3000;background:#fff;color:#222;border:1px solid #ccc;border-radius:8px;box-shadow:0 6px 18px rgba(0,0,0,.18);max-height:260px;overflow:auto;font-size:.82rem";
+  document.body.appendChild(box);
+  let escolhendo = false;
+  const fecha = () => { box.hidden = true; };
+  const antes = () => filtra && inp.value.includes(",") ? inp.value.slice(0, inp.value.lastIndexOf(",") + 1) + " " : "";
+  function mostra(){
+    const termo = filtra ? semAcento(inp.value.slice(antes().length)).trim() : "";
+    let ops = [...dl.querySelectorAll("option")].map(o => o.value);
+    if(filtra) ops = termo ? ops.filter(v => semAcento(v).includes(termo) && semAcento(v) !== termo) : [];
+    if(!ops.length || !inp.value.trim() || document.activeElement !== inp) return fecha();
+    box.innerHTML = ops.slice(0, 8).map(v => '<div style="padding:8px 12px;cursor:pointer" data-v="' + esc(v) + '">' + esc(v) + '</div>').join("");
+    const r = inp.getBoundingClientRect();
+    box.style.left = (r.left + scrollX) + "px"; box.style.top = (r.bottom + scrollY + 2) + "px"; box.style.minWidth = r.width + "px";
+    box.hidden = false;
+  }
+  box.addEventListener("mousedown", e => e.preventDefault());
+  box.addEventListener("click", e => { const o = e.target.closest("[data-v]"); if(!o) return;
+    escolhendo = true; inp.value = antes() + o.dataset.v; inp.dispatchEvent(new Event("input", { bubbles: true })); escolhendo = false; fecha(); });
+  inp.addEventListener("input", () => { if(!escolhendo) mostra(); });
+  inp.addEventListener("blur", fecha);
+  inp.addEventListener("keydown", e => { if(e.key === "Enter" || e.key === "Escape") fecha(); });
+  new MutationObserver(() => { if(!filtra) mostra(); }).observe(dl, { childList: true });
+}
+listaPropria($("#destino"), $("#lista-destinos"), true);
+listaPropria($("#partida-txt"), $("#partida-sugestoes"), false);
 // v6: Partir de
 async function usarPartida(){
   const txt = $("#partida-txt").value.trim();
@@ -879,7 +908,7 @@ document.addEventListener("click", e => {
 });
 $("#btn-limpar-rota").addEventListener("click", () => { rota.clear(); render(); });
 /* ---- impressão: cabeçalho com os filtros, rodapé com versão + @pessoaco + "página X de Y" ---- */
-const VERSAO = "v19";
+const VERSAO = "v21";
 function textoFiltros(){
   const emp = empresa || ((DADOS && DADOS.empresas) ? DADOS.empresas.join(" · ") : "Todas as empresas");
   const tp = tipo === "cliente" ? "Clientes" : (tipo === "prospect" ? "Prospects" : "Clientes e prospects");
