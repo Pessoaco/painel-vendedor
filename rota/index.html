@@ -255,7 +255,7 @@
 
 <div class="wrap">
   <header class="masthead">
-    <h1 title="Escolha a região, marque quem visitar e abra a rota no Google Maps ou no Waze.">Rota de Visitas <span>— quem está no caminho</span><small class="versao">v29</small></h1>
+    <h1 title="Escolha a região, marque quem visitar e abra a rota no Google Maps ou no Waze.">Rota de Visitas <span>— quem está no caminho</span><small class="versao">v31</small></h1>
     <div class="meta">
       <a id="link-clientes" href="../">← Copiloto de Vendas</a>
       <a id="link-prospects" href="../prospects/">Copiloto de Prospects</a>
@@ -305,7 +305,7 @@
   <!-- v27: por último, em cima do mapa: onde estou -> para onde vou -->
   <div id="linha-rota" style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:10px 0;padding:10px;border:2px solid var(--blue-ink);border-radius:10px">
     <b style="font-size:.78rem;white-space:nowrap">1. Onde estou</b>
-    <span class="partida" id="partida-box"><input type="search" id="partida-txt" class="busca" placeholder="🏁 Partir de: endereço, hotel, cidade…" autocomplete="off" title="Deixe vazio para usar onde você está agora (GPS)"><datalist id="partida-sugestoes"></datalist><button class="btn" id="btn-partida" type="button">Usar</button><span class="ok" id="partida-ok" hidden></span></span>
+    <span class="partida no-print" id="partida-box"><input type="search" id="partida-txt" class="busca" placeholder="🏁 Partir de: endereço, hotel, cidade…" autocomplete="off" title="Deixe vazio para usar onde você está agora (GPS)"><datalist id="partida-sugestoes"></datalist><button class="btn" id="btn-partida" type="button">Usar</button><button class="btn" id="btn-casa" type="button" title="Sair do endereço de casa salvo neste aparelho">🏠 Sair de casa</button><button class="btn" id="btn-salvar-casa" type="button" title="Guardar o endereço digitado como minha casa, só neste aparelho">💾 Salvar casa</button><span class="ok" id="partida-ok" hidden></span></span>
     <span class="perto"><button class="btn" id="btn-perto" type="button" title="Mostra só quem está perto de onde você está agora">📍 Perto de mim</button><input type="number" class="raio-km" id="raio-perto" list="raio-sugestoes" min="1" max="1000" step="1" value="50" title="Distância em linha reta: digite os km ou escolha da lista"><span class="raio-un">km</span><datalist id="raio-sugestoes"><option value="20"><option value="30"><option value="40"><option value="50"><option value="60"><option value="80"><option value="100"><option value="150"><option value="200"></datalist></span>
     <b style="font-size:.78rem;white-space:nowrap">2. Para onde vou</b>
     <input type="search" id="busca" class="busca" style="flex:1 1 240px" placeholder="🔎 Para onde? Buscar cliente…" autocomplete="off">
@@ -335,7 +335,7 @@
       <button class="btn" id="btn-sel-nenhum" type="button">☐ Desmarcar todos</button>
     </div>
     <div id="lista"></div>
-    <p class="rodape">Rota de Visitas v29 · criado em 02/10/26 · última atualização: <span id="ultima-atualizacao">—</span> · por <a href="https://instagram.com/pessoaco" target="_blank" rel="noopener">@pessoaco</a></p>
+    <p class="rodape">Rota de Visitas v31 · criado em 02/10/26 · última atualização: <span id="ultima-atualizacao">—</span> · por <a href="https://instagram.com/pessoaco" target="_blank" rel="noopener">@pessoaco</a></p>
   </div>
 </div>
 
@@ -395,7 +395,7 @@ let estadoSel = ler("rv_estado", "");
 let regioesSel = new Set(JSON.parse(ler("rv_regioes", "[]")));
 const salvaSeletor = () => { gravar("rv_estado", estadoSel); gravar("rv_regioes", JSON.stringify([...regioesSel])); };
 let limiteLista = LISTA_PASSO;
-let rota = new Set(JSON.parse(ler("rv_rota", "[]")));   // ids escolhidos para a rota (fica salvo no aparelho)
+let rota = new Set(); gravar("rv_rota", "[]");   // v30: a rota comeca vazia toda vez que a pagina abre   // ids escolhidos para a rota (fica salvo no aparelho)
 // atalho vindo do card do Copiloto: rota/?regiao=RJ - Grande Rio&tipo=cliente&empresa=BNZ
 (() => {
   const p = new URLSearchParams(location.search);
@@ -413,16 +413,27 @@ const alvoNav = i => (i.lat && i.lng && !i.aprox) ? (i.lat + "," + i.lng) : (i.e
 const noCelular = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
 const linkZap = u => noCelular ? u : String(u).replace(/^https:\/\/wa\.me\/(\d+)$/, "https://web.whatsapp.com/send?phone=$1");
 document.addEventListener("click", e => { const z = !noCelular && e.target.closest && e.target.closest("a.ic.zap"); if(z){ e.preventDefault(); window.open(linkZap(z.href), "_blank", "noopener"); } }, true);
+// v31: endereço de casa guardado só neste aparelho
+$("#btn-salvar-casa").addEventListener("click", () => {
+  const t = $("#partida-txt").value.trim() || (partida ? partida.nome : "");
+  if(!t){ alert("Digite o endereço de casa em 'Onde estou' e clique em Salvar casa."); return; }
+  gravar("rv_casa", t); toast("🏠 Casa salva neste aparelho: " + t);
+});
+$("#btn-casa").addEventListener("click", () => {
+  const c = ler("rv_casa", "");
+  if(!c){ alert("Ainda não há casa salva. Digite o endereço em 'Onde estou' e clique em Salvar casa."); return; }
+  $("#partida-txt").value = c; usarPartida();
+});
 // v28: endereço digitado vale para o Google Maps mesmo sem clicar em "Usar"
 document.addEventListener("click", e => {
-  const a = e.target.closest && e.target.closest("a.ic.rota"), t = a && $("#partida-txt").value.trim();
+  const a = e.target.closest && e.target.closest("a.ic.rota"), t = a && ($("#partida-txt").value.trim() || (partida ? textoPartida() : ""));
   if(!t) return;
   e.preventDefault(); const u = new URL(a.href); u.searchParams.set("origin", t); window.open(u.toString(), "_blank", "noopener");
 }, true);
 // v23: o Maps recebe o NOME digitado ("Hortolândia, SP"); com a coordenada do centro ele mostrava um ponto qualquer da cidade
 const textoPartida = () => partida.nome;
 // v19: com "Partir de" preenchido, a seta do Maps sai dele; vazio = o Maps usa o GPS. O Waze sai sempre de onde a pessoa está.
-const linkMaps = i => "https://www.google.com/maps/dir/?api=1&travelmode=driving" + (partida ? "&origin=" + encodeURIComponent(textoPartida()) : "") + "&destination=" + encodeURIComponent(alvoNav(i));
+const linkMaps = i => "https://www.google.com/maps/dir/?api=1&travelmode=driving" + "&destination=" + encodeURIComponent(alvoNav(i));
 const linkWaze = i => (i.lat && i.lng && !i.aprox) ? "https://waze.com/ul?ll=" + i.lat + "," + i.lng + "&navigate=yes"
                                                     : "https://waze.com/ul?q=" + encodeURIComponent(alvoNav(i)) + "&navigate=yes";
 // v4: ver a loja = busca o NOME da loja + cidade no Google Maps (abre a ficha com fotos, fachada e avaliações)
@@ -721,7 +732,7 @@ function desenhaLista(lista){
 // v4: 'Perto de mim' = lista única do mais perto para o mais longe, com a distância de cada um
 function desenhaListaPerto(lista){
   const ord = lista.map(i => ({ i, d: distKm(perto.pos, [i.lat, i.lng]) })).sort((a, b) => a.d - b.d);
-  let html = '<div class="grupo"><h2 class="grupo-h">📍 Perto de ' + esc(partida ? partida.nome : "você") + ' (até ' + perto.raio + ' km) <span class="n">' + ord.length + '</span></h2><div class="cidade">';
+  let html = '<div class="grupo"><h2 class="grupo-h">📍 Perto de ' + (partida ? "onde você vai sair" : "você") + ' (até ' + perto.raio + ' km) <span class="n">' + ord.length + '</span></h2><div class="cidade">';
   ord.slice(0, limiteLista).forEach(({ i, d }) => {
     const v = i.visita;
     html += '<div class="item"><input type="checkbox" data-id="' + i.id + '"' + (rota.has(i.id) ? " checked" : "") + ' title="colocar na rota">' +
@@ -767,7 +778,7 @@ function render(){
 function atualizaBarra(){
   // só conta quem ainda existe nos dados (cliente pode ter saído da carteira)
   if(DADOS){ const ids = new Set(DADOS.itens.map(i => i.id)); [...rota].forEach(id => { if(!ids.has(id)) rota.delete(id); }); }
-  gravar("rv_rota", JSON.stringify([...rota]));
+  
   $("#qtd-rota").textContent = rota.size;
   $("#btn-sel-todos").textContent = "☑ Selecionar todos (" + (DADOS ? filtrados().length : 0) + ")";
   $("#barra-rota").hidden = rota.size === 0;
@@ -1035,7 +1046,7 @@ document.addEventListener("click", e => {
 });
 $("#btn-limpar-rota").addEventListener("click", () => { rota.clear(); render(); });
 /* ---- impressão: cabeçalho com os filtros, rodapé com versão + @pessoaco + "página X de Y" ---- */
-const VERSAO = "v29";
+const VERSAO = "v31";
 function textoFiltros(){
   const emp = empresa || ((DADOS && DADOS.empresas) ? DADOS.empresas.join(" · ") : "Todas as empresas");
   const tp = tipo === "cliente" ? "Clientes" : (tipo === "prospect" ? "Prospects" : "Clientes e prospects");
