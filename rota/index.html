@@ -222,6 +222,8 @@
     .partida{width:100%;flex-wrap:wrap} .partida input.busca{flex:1 1 auto}
     .barra-rota .btns{margin-left:0;width:100%} .barra-rota .btns .btn{flex:1}
   }
+  body.restrito #btn-compartilhar, body.restrito button[onclick*="print"], body.restrito [id*="imprimir"], body.restrito a[href*="../"], body.restrito a[href*="painel-"], body.restrito a[href*="/Kpis"]{display:none !important}
+  @media print{ body.restrito *{display:none !important} }
 </style>
 </head>
 <body>
@@ -248,7 +250,7 @@
 
 <div class="wrap">
   <header class="masthead">
-    <h1 title="Escolha a região, marque quem visitar e abra a rota no Google Maps ou no Waze.">Rota de Visitas <span>— quem está no caminho</span><small class="versao">v21</small></h1>
+    <h1 title="Escolha a região, marque quem visitar e abra a rota no Google Maps ou no Waze.">Rota de Visitas <span>— quem está no caminho</span><small class="versao">v22</small></h1>
     <div class="meta">
       <a id="link-clientes" href="../">← Copiloto de Vendas</a>
       <a id="link-prospects" href="../prospects/">Copiloto de Prospects</a>
@@ -311,7 +313,7 @@
     </div>
     <p class="no-print" style="font-size:.78rem;color:var(--ink-soft);margin:8px 0">Para ir a <b>um cliente só</b>: na lista abaixo, toque na seta (Google Maps) ou no carro (Waze). A seta sai do "Partir de", se preenchido; o Waze sai de onde você está.</p>
     <div id="lista"></div>
-    <p class="rodape">Rota de Visitas v21 · criado em 02/10/26 · última atualização: <span id="ultima-atualizacao">—</span> · por <a href="https://instagram.com/pessoaco" target="_blank" rel="noopener">@pessoaco</a></p>
+    <p class="rodape">Rota de Visitas v22 · criado em 02/10/26 · última atualização: <span id="ultima-atualizacao">—</span> · por <a href="https://instagram.com/pessoaco" target="_blank" rel="noopener">@pessoaco</a></p>
   </div>
 </div>
 
@@ -687,6 +689,21 @@ async function posicaoInicial(){ return partida ? partida.pos : await ondeEstou(
 const nomeInicio = () => partida ? partida.nome : "onde você está";
 // v9: sugestoes enquanto digita - guarda as coordenadas de cada sugestao para usar direto
 let SUGESTOES = {};
+// v22: cidade por pedaço do nome (lista oficial do IBGE); o buscador de endereços só acha palavra inteira
+let MUNICIPIOS = null; const CIDADES_BR = new Set();
+function municipios(){
+  if(!MUNICIPIOS) MUNICIPIOS = fetch("https://servicodados.ibge.gov.br/api/v1/localidades/municipios?view=nivelado")
+    .then(r => r.json()).then(l => l.map(m => { const v = m["municipio-nome"] + ", " + m["UF-sigla"]; CIDADES_BR.add(v); return v; }))
+    .catch(() => { MUNICIPIOS = null; return []; });
+  return MUNICIPIOS;
+}
+function cidadesCom(lista, txt){
+  const t = semAcento(txt).trim(); if(t.length < 3) return [];
+  const ufs = new Set(DADOS ? DADOS.itens.map(i => i.uf) : []);
+  const peso = v => (semAcento(v).startsWith(t) ? 0 : 2) + (ufs.has(v.slice(-2)) ? 0 : 1);   // começa igual e é onde há clientes vem antes
+  return lista.filter(v => semAcento(v.slice(0, -4)).includes(t)).sort((a, b) => peso(a) - peso(b) || a.localeCompare(b, "pt-BR")).slice(0, 5);
+}
+const opcoes = l => l.map(v => '<option value="' + esc(v) + '">').join("");
 let timerSug = null;
 async function sugerirLugares(txt){
   const s = String(txt || "").trim(); if(s.length < 4 || SUGESTOES[s]) return;
@@ -698,6 +715,7 @@ async function sugerirLugares(txt){
     SUGESTOES = {};
     // mostra só nome + bairro + cidade, sem repetir (a ponte vem em vários trechos com o mesmo nome)
     dl.innerHTML = (j || []).map(x => { const nome = String(x.display_name).split(", ").slice(0, 3).join(", "); if(SUGESTOES[nome]) return ""; SUGESTOES[nome] = [Number(x.lat), Number(x.lon)]; return '<option value="' + esc(nome) + '">'; }).join("");
+    dl.insertAdjacentHTML("afterbegin", opcoes(cidadesCom(await municipios(), s)));
   } catch(e){}
 }
 async function acharLugar(txt){
@@ -887,9 +905,11 @@ async function usarPartida(){
   render();
 }
 $("#btn-partida").addEventListener("click", usarPartida);
-$("#partida-txt").addEventListener("input", e => { clearTimeout(timerSug); const v = e.target.value;
-  if(SUGESTOES[v.trim()]) { usarPartida(); return; }   // clicou numa sugestao: usa direto
-  timerSug = setTimeout(() => sugerirLugares(v), 700); });
+$("#partida-txt").addEventListener("input", async e => { clearTimeout(timerSug); const v = e.target.value;
+  if(SUGESTOES[v.trim()] || CIDADES_BR.has(v.trim())) { usarPartida(); return; }   // clicou numa sugestao: usa direto
+  timerSug = setTimeout(() => sugerirLugares(v), 900);
+  const achadas = cidadesCom(await municipios(), v);
+  if(e.target.value === v && achadas.length) $("#partida-sugestoes").innerHTML = opcoes(achadas); });
 $("#partida-txt").addEventListener("keydown", e => { if(e.key === "Enter"){ e.preventDefault(); usarPartida(); } });
 document.addEventListener("click", async e => { if(e.target && e.target.id === "btn-partida-x"){
   partida = null; mostraPartida();
@@ -908,7 +928,7 @@ document.addEventListener("click", e => {
 });
 $("#btn-limpar-rota").addEventListener("click", () => { rota.clear(); render(); });
 /* ---- impressão: cabeçalho com os filtros, rodapé com versão + @pessoaco + "página X de Y" ---- */
-const VERSAO = "v21";
+const VERSAO = "v22";
 function textoFiltros(){
   const emp = empresa || ((DADOS && DADOS.empresas) ? DADOS.empresas.join(" · ") : "Todas as empresas");
   const tp = tipo === "cliente" ? "Clientes" : (tipo === "prospect" ? "Prospects" : "Clientes e prospects");
@@ -985,6 +1005,7 @@ async function load(){
     montaBotoesEmpresa(data.empresas || []);   // v17
     // sugestões do "Para onde?": estados que existem na carteira + regiões
     const NOME_UF = { RJ: "Rio de Janeiro", SP: "São Paulo (estado)", MG: "Minas Gerais", ES: "Espírito Santo", PR: "Paraná", SC: "Santa Catarina", RS: "Rio Grande do Sul", GO: "Goiás", MS: "Mato Grosso do Sul", BA: "Bahia" };
+    document.body.classList.toggle("restrito", data.restrito === true);
     const ufs = [...new Set(data.itens.map(i => i.uf).filter(u => NOME_UF[u]))].sort();
     $("#lista-destinos").innerHTML = ufs.map(u => '<option value="' + esc(NOME_UF[u] === "São Paulo (estado)" ? "SP" : NOME_UF[u]) + '">Estado inteiro</option>').join("") +
       data.regioes.map(g => '<option value="' + esc(g) + '">Região</option>').join("");
