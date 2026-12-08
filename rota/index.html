@@ -250,7 +250,7 @@
 
 <div class="wrap">
   <header class="masthead">
-    <h1 title="Escolha a região, marque quem visitar e abra a rota no Google Maps ou no Waze.">Rota de Visitas <span>— quem está no caminho</span><small class="versao">v22</small></h1>
+    <h1 title="Escolha a região, marque quem visitar e abra a rota no Google Maps ou no Waze.">Rota de Visitas <span>— quem está no caminho</span><small class="versao">v24</small></h1>
     <div class="meta">
       <a id="link-clientes" href="../">← Copiloto de Vendas</a>
       <a id="link-prospects" href="../prospects/">Copiloto de Prospects</a>
@@ -276,7 +276,7 @@
       <button data-tipo="todos">Todos</button>
     </div>
     <div class="seg" id="seg-agrupa" title="Como agrupar a lista embaixo do mapa">
-      <button data-agrupa="cidade">Por cidade</button>
+      <span style="align-self:center;padding:0 8px;font-size:.75rem;color:var(--ink-soft)">Agrupar a lista:</span><button data-agrupa="cidade">Por cidade</button>
       <button data-agrupa="regiao">Por região</button>
     </div>
     <input type="search" id="destino" class="busca destino" autocomplete="off"
@@ -291,6 +291,15 @@
     <span class="perto"><button class="btn" id="btn-perto" type="button" title="Mostra só quem está perto de onde você está agora">📍 Perto de mim</button><input type="number" class="raio-km" id="raio-perto" list="raio-sugestoes" min="1" max="1000" step="1" value="50" title="Distância em linha reta: digite os km ou escolha da lista"><span class="raio-un">km</span><datalist id="raio-sugestoes"><option value="20"><option value="30"><option value="40"><option value="50"><option value="60"><option value="80"><option value="100"><option value="150"><option value="200"></datalist></span>
   </div>
   <!-- 1º escolhe o estado, depois marca as regiões dele (botões) -->
+  <!-- v24: filtros pela ficha de compra + limpar -->
+  <div id="filtros-ficha" class="no-print" style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:6px 0">
+    <select class="btn" id="sel-regiao" title="Mostrar só uma região"></select>
+    <select class="btn" data-ficha="potencial"></select><select class="btn" data-ficha="perfil"></select>
+    <select class="btn" data-ficha="concorrente"></select><select class="btn" data-ficha="volume"></select>
+    <label class="chk-linha"><input type="checkbox" id="ver-fichas"> mostrar fichas</label>
+    <button class="btn" id="btn-limpar-filtros" type="button">✕ Limpar filtros</button>
+    <span id="aviso-ficha" style="font-size:.75rem;color:#b3261e"></span>
+  </div>
   <div class="seletor" id="seletor"></div>
 
   <div id="loading" class="loading">carregando o mapa… (pode levar até 30s)</div>
@@ -313,7 +322,7 @@
     </div>
     <p class="no-print" style="font-size:.78rem;color:var(--ink-soft);margin:8px 0">Para ir a <b>um cliente só</b>: na lista abaixo, toque na seta (Google Maps) ou no carro (Waze). A seta sai do "Partir de", se preenchido; o Waze sai de onde você está.</p>
     <div id="lista"></div>
-    <p class="rodape">Rota de Visitas v22 · criado em 02/10/26 · última atualização: <span id="ultima-atualizacao">—</span> · por <a href="https://instagram.com/pessoaco" target="_blank" rel="noopener">@pessoaco</a></p>
+    <p class="rodape">Rota de Visitas v24 · criado em 02/10/26 · última atualização: <span id="ultima-atualizacao">—</span> · por <a href="https://instagram.com/pessoaco" target="_blank" rel="noopener">@pessoaco</a></p>
   </div>
 </div>
 
@@ -387,8 +396,14 @@ let creds = null; try { creds = JSON.parse(localStorage.getItem("pv_auth") || "n
 
 /* ---- links para navegar / falar ---- */
 const alvoNav = i => (i.lat && i.lng && !i.aprox) ? (i.lat + "," + i.lng) : (i.endereco || (i.cidade + " " + i.uf));
+// v23: no computador o WhatsApp abre no navegador (web.whatsapp.com); no celular continua no aplicativo (wa.me)
+const noCelular = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
+const linkZap = u => noCelular ? u : String(u).replace(/^https:\/\/wa\.me\/(\d+)$/, "https://web.whatsapp.com/send?phone=$1");
+document.addEventListener("click", e => { const z = !noCelular && e.target.closest && e.target.closest("a.ic.zap"); if(z){ e.preventDefault(); window.open(linkZap(z.href), "_blank", "noopener"); } }, true);
+// v23: o Maps recebe o NOME digitado ("Hortolândia, SP"); com a coordenada do centro ele mostrava um ponto qualquer da cidade
+const textoPartida = () => partida.nome;
 // v19: com "Partir de" preenchido, a seta do Maps sai dele; vazio = o Maps usa o GPS. O Waze sai sempre de onde a pessoa está.
-const linkMaps = i => "https://www.google.com/maps/dir/?api=1&travelmode=driving" + (partida ? "&origin=" + encodeURIComponent(partida.pos.join(",")) : "") + "&destination=" + encodeURIComponent(alvoNav(i));
+const linkMaps = i => "https://www.google.com/maps/dir/?api=1&travelmode=driving" + (partida ? "&origin=" + encodeURIComponent(textoPartida()) : "") + "&destination=" + encodeURIComponent(alvoNav(i));
 const linkWaze = i => (i.lat && i.lng && !i.aprox) ? "https://waze.com/ul?ll=" + i.lat + "," + i.lng + "&navigate=yes"
                                                     : "https://waze.com/ul?q=" + encodeURIComponent(alvoNav(i)) + "&navigate=yes";
 // v4: ver a loja = busca o NOME da loja + cidade no Google Maps (abre a ficha com fotos, fachada e avaliações)
@@ -425,6 +440,8 @@ function lerDestinos(txt){
 let CIDADES = new Set();   // nomes de cidade que existem na carteira (sem acento) — preenchido no load
 function casaDestino(i, termos){
   if(!termos.length) return true;
+  const bai = semAcento(i.bairro || "");   // v24: o campo de cidades aceita bairro
+  if(bai && termos.some(({ t, modo }) => modo === "auto" && t.length >= 4 && !CIDADES.has(t) && bai.includes(t))) return true;
   const reg = semAcento(i.regiao), cid = semAcento(i.cidade).replace(/\s+/g, " ").trim(), uf = String(i.uf || "").toLowerCase();
   return termos.some(({ t, modo }) => {
     if(t === "sem regiao") return !i.regiao;
@@ -446,6 +463,42 @@ function casaSeletor(i){
   if(regioesSel.size && !regioesSel.has(regDe(i))) return false;
   return true;
 }
+/* ---- v24: ficha de compra ---- */
+const filtroFicha = { potencial: "", perfil: "", concorrente: "", volume: "" };
+const FAIXAS = { "até 500 kg": [0, 500], "500 a 2.000 kg": [500, 2000], "acima de 2.000 kg": [2000, Infinity] };
+const ROTULO = { potencial: "Potencial e relacionamento", perfil: "Perfil", concorrente: "Comprou por último de", volume: "Volume por compra" };
+const valores = v => String(v || "").split(",").map(x => x.trim()).filter(Boolean);
+function casaFicha(i){
+  const f = i.ficha || {};
+  return Object.keys(filtroFicha).every(k => { const q = filtroFicha[k]; if(!q) return true;
+    if(k === "volume"){ const n = Number(f.volume) || 0, [a, b] = FAIXAS[q]; return n > a && n <= b; }
+    return valores(f[k]).includes(q); });
+}
+function montaFiltrosFicha(){
+  $$("#filtros-ficha select").forEach(s => { const k = s.dataset.ficha;
+    const ops = k === "volume" ? Object.keys(FAIXAS) : [...new Set(DADOS.itens.flatMap(i => valores((i.ficha || {})[k])))].sort((a, b) => a.localeCompare(b, "pt-BR"));
+    s.innerHTML = '<option value="">' + ROTULO[k] + ': todos</option>' + ops.map(v => '<option value="' + esc(v) + '">' + ROTULO[k] + ': ' + esc(v) + '</option>').join("");
+    s.value = filtroFicha[k]; });
+  $("#aviso-ficha").textContent = DADOS.ficha_ok === false ? "⚠ não consegui ler as fichas agora" : (DADOS.ficha_ok ? "" : "⚠ fichas só aparecem com o fluxo v8");
+}
+const CAMPOS_FICHA = [["perfil","Perfil"],["potencial","Potencial e relacionamento"],["materiais","Material"],["volume","Volume por compra (kg)"],["recompra","Recompra a cada (dias)"],["ritmo","Ritmo de contato (dias)"],["preco","Último preço concorrente"],["concorrente","Comprou por último de"],["condicao","Condição de pagamento"],["cadastral","Ficha cadastral"]];
+const abertas = new Set(); let verFichas = false;
+function fichaHtml(i){
+  if(!i.ficha) return "";
+  const feitos = CAMPOS_FICHA.slice(0, 9).filter(([k]) => i.ficha[k]).length, aberta = verFichas || abertas.has(i.id), dt = i.datas || {};
+  const datas = [["pedido","último pedido"],["cotacao","última cotação"],["zap","última conversa no WhatsApp"],["interacao","última interação"]]
+    .filter(([k]) => dt[k]).map(([k, r]) => '<span>' + r + ': <b>' + esc(ddmmaa(dt[k]) || dt[k]) + '</b></span>').join("");
+  return '<div style="grid-column:1/-1;flex-basis:100%;width:100%;font-size:.75rem;margin-top:4px">' +
+    '<button type="button" class="btn no-print" data-ficha-de="' + i.id + '">📋 Ficha ' + feitos + '/9 ' + (aberta ? "▲" : "▼") + '</button>' +
+    (aberta ? '<div style="display:flex;flex-wrap:wrap;gap:4px 16px;margin-top:4px">' +
+      CAMPOS_FICHA.map(([k, r]) => '<span>' + r + ': ' + (i.ficha[k] ? '<b>' + esc(i.ficha[k]) + '</b>' : '<b style="color:#b3261e">perguntar</b>') + '</span>').join("") + datas + '</div>' : '') +
+    '</div>';
+}
+document.addEventListener("click", e => { const b = e.target.closest && e.target.closest("[data-ficha-de]"); if(!b) return;
+  const id = Number(b.dataset.fichaDe); abertas.has(id) ? abertas.delete(id) : abertas.add(id); desenhaLista(filtrados()); });
+$$("#filtros-ficha select").forEach(s => s.addEventListener("change", () => { filtroFicha[s.dataset.ficha] = s.value; limiteLista = LISTA_PASSO; render(); }));
+$("#ver-fichas").addEventListener("change", e => { verFichas = e.target.checked; desenhaLista(filtrados()); });
+$("#btn-limpar-filtros").addEventListener("click", () => { ["rv_destino","rv_estado","rv_regioes","rv_empresa","rv_tipo"].forEach(k => { try { localStorage.removeItem(k); } catch(e){} }); location.href = location.pathname; });
 // base = tudo, menos o lugar (é a base das contagens dos botões de estado/região)
 function base(){
   if(!DADOS) return [];
@@ -457,6 +510,7 @@ function base(){
     (tipo === "todos" || i.tipo === tipo) &&
     (!soVisita || i.visita) &&
     (!soAtrasada || (i.visita && i.visita.atrasada)) &&
+    casaFicha(i) &&
     (!perto || (i.lat && i.lng && distKm(perto.pos, [i.lat, i.lng]) <= perto.raio)) &&
     (!termos.length || termos.some(t => semAcento(i.nome + " " + i.fantasia).includes(t)))
   );
@@ -474,7 +528,22 @@ const NOME_UF = { RJ: "Rio de Janeiro", SP: "São Paulo", MG: "Minas Gerais", ES
   RS: "Rio Grande do Sul", GO: "Goiás", MS: "Mato Grosso do Sul", BA: "Bahia", DF: "Distrito Federal", AP: "Amapá",
   PE: "Pernambuco", CE: "Ceará", MT: "Mato Grosso", PA: "Pará", AM: "Amazonas", MA: "Maranhão", PB: "Paraíba", RN: "Rio Grande do Norte",
   AL: "Alagoas", SE: "Sergipe", PI: "Piauí", TO: "Tocantins", RO: "Rondônia", AC: "Acre", RR: "Roraima" };
+// v24: a região fica sempre à vista (antes só aparecia depois de clicar no estado)
+function desenhaSelRegiao(){
+  const s = $("#sel-regiao"); if(!s || !DADOS) return;
+  const regs = [...new Set(DADOS.itens.map(i => i.regiao).filter(Boolean))].sort((a, b) => a.localeCompare(b, "pt-BR"));
+  s.innerHTML = '<option value="">📍 Filtrar região: todas</option>' + regs.map(r => '<option value="' + esc(r) + '">📍 Região: ' + esc(r) + '</option>').join("");
+  s.value = regioesSel.size === 1 ? [...regioesSel][0] : "";
+}
+$("#sel-regiao").addEventListener("change", e => {
+  const r = e.target.value;
+  // escolher a região desliga o que a anularia: "Perto de mim" e a busca por nome
+  perto = null; busca = ""; $("#busca").value = ""; destino = ""; $("#destino").value = ""; gravar("rv_destino", "");
+  { const bp = $("#btn-perto"); bp.classList.remove("on"); bp.textContent = "📍 Perto de mim"; }
+  estadoSel = r ? ufDe({ regiao: r, uf: "" }) : ""; regioesSel = new Set(r ? [r] : []); salvaSeletor(); limiteLista = LISTA_PASSO; render();
+});
 function desenhaSeletor(){
+  desenhaSelRegiao();
   const b = base();
   const porUf = {}; b.forEach(i => { const u = ufDe(i); if(u) porUf[u] = (porUf[u] || 0) + 1; });
   const ufs = Object.keys(porUf).sort((x, y) => porUf[y] - porUf[x]);
@@ -600,12 +669,13 @@ function desenhaLista(lista){
       '<div class="acoes">' + botoes(i) + '</div></div>' +
       '<div class="info">' +
         (porRegiao ? '<span>' + esc(cidNome(i.cidade) || "Sem cidade") + '</span>' : '') +
+        (i.bairro ? '<span>🏘 ' + esc(i.bairro) + '</span>' : '') +
         '<span class="tag ' + (i.tipo === "cliente" ? "cli" : "pro") + '">' + (i.tipo === "cliente" ? "Cliente" : "Prospect") + '</span>' +
         (empresa ? '' : '<span class="tag emp">' + esc(i.empresa) + '</span>') +
         '<span>' + esc(i.etapa) + '</span>' +
         (v ? (v.atrasada ? '<span class="tag atr">visita venceu ' + ddmmaa(v.data) + '</span>' : '<span>📅 visita ' + ddmmaa(v.data) + '</span>') : '') +
         (!i.lat ? '<span class="tag semmapa">sem ponto no mapa</span>' : (i.aprox ? '<span class="tag semmapa">local aproximado</span>' : '')) +
-      '</div></div>';
+      '</div>' + fichaHtml(i) + '</div>';
   });
   if(cidAtual !== null) html += "</div>";
   if(regAtual !== null) html += "</div>";
@@ -623,13 +693,13 @@ function desenhaListaPerto(lista){
       '<div class="linha"><div class="nm" title="' + esc(i.nome) + '">' + esc(i.nome) + (i.fantasia ? ' <span style="font-weight:400;color:var(--ink-soft)">· ' + esc(i.fantasia) + '</span>' : '') + '</div>' +
       '<div class="acoes">' + botoes(i) + '</div></div>' +
       '<div class="info"><span class="tag dist">' + (d < 10 ? d.toFixed(1).replace('.', ',') : Math.round(d)) + ' km</span>' +
-        '<span>' + esc(cidNome(i.cidade) || "Sem cidade") + '</span>' +
+        '<span>' + esc(cidNome(i.cidade) || "Sem cidade") + (i.bairro ? ' · ' + esc(i.bairro) : '') + '</span>' +
         '<span class="tag ' + (i.tipo === "cliente" ? "cli" : "pro") + '">' + (i.tipo === "cliente" ? "Cliente" : "Prospect") + '</span>' +
         (empresa ? '' : '<span class="tag emp">' + esc(i.empresa) + '</span>') +
         '<span>' + esc(i.etapa) + '</span>' +
         (v ? (v.atrasada ? '<span class="tag atr">visita venceu ' + ddmmaa(v.data) + '</span>' : '<span>📅 visita ' + ddmmaa(v.data) + '</span>') : '') +
         (i.aprox ? '<span class="tag semmapa">local aproximado</span>' : '') +
-      '</div></div>';
+      '</div>' + fichaHtml(i) + '</div>';
   });
   html += '</div></div>';
   if(ord.length > limiteLista) html += '<div class="mais"><button class="btn" id="btn-mais">Mostrar mais (' + (ord.length - limiteLista) + ')</button></div>';
@@ -776,7 +846,7 @@ async function montarRota(){
   const partes = [];
   for(let k = 0; k < r.ordem.length; k += MAX_PARADAS_POR_LINK){
     const trecho = r.ordem.slice(k, k + MAX_PARADAS_POR_LINK);
-    const origem = k === 0 ? (aqui ? aqui.join(",") : "") : alvoNav(r.ordem[k - 1]);
+    const origem = k === 0 ? (partida ? textoPartida() : (aqui ? aqui.join(",") : "")) : alvoNav(r.ordem[k - 1]);
     const dest = alvoNav(trecho[trecho.length - 1]);
     const meio = trecho.slice(0, -1).map(alvoNav).join("|");
     partes.push("https://www.google.com/maps/dir/?api=1&travelmode=driving" + (origem ? "&origin=" + encodeURIComponent(origem) : "") +
@@ -928,7 +998,7 @@ document.addEventListener("click", e => {
 });
 $("#btn-limpar-rota").addEventListener("click", () => { rota.clear(); render(); });
 /* ---- impressão: cabeçalho com os filtros, rodapé com versão + @pessoaco + "página X de Y" ---- */
-const VERSAO = "v22";
+const VERSAO = "v24";
 function textoFiltros(){
   const emp = empresa || ((DADOS && DADOS.empresas) ? DADOS.empresas.join(" · ") : "Todas as empresas");
   const tp = tipo === "cliente" ? "Clientes" : (tipo === "prospect" ? "Prospects" : "Clientes e prospects");
@@ -1010,6 +1080,7 @@ async function load(){
     $("#lista-destinos").innerHTML = ufs.map(u => '<option value="' + esc(NOME_UF[u] === "São Paulo (estado)" ? "SP" : NOME_UF[u]) + '">Estado inteiro</option>').join("") +
       data.regioes.map(g => '<option value="' + esc(g) + '">Região</option>').join("");
     $("#destino").value = destino;
+    montaFiltrosFicha();
     CIDADES = new Set(data.itens.map(i => semAcento(i.cidade).replace(/\s+/g, " ").trim()).filter(Boolean));
     $("#loading").hidden = true; $("#content").hidden = false;
     render();
