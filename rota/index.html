@@ -224,6 +224,10 @@
   }
   body.restrito #btn-compartilhar, body.restrito button[onclick*="print"], body.restrito [id*="imprimir"], body.restrito a[href*="../"], body.restrito a[href*="painel-"], body.restrito a[href*="/Kpis"]{display:none !important}
   @media print{ body.restrito *{display:none !important} }
+  .multi{position:relative} .multi summary{list-style:none;cursor:pointer} .multi summary::-webkit-details-marker{display:none}
+  .multi .ops{position:absolute;z-index:2000;top:calc(100% + 4px);left:0;background:#fff;color:#222;border:1px solid #ccc;border-radius:8px;box-shadow:0 6px 18px rgba(0,0,0,.18);padding:6px;min-width:240px;max-width:90vw;max-height:300px;overflow:auto}
+  .multi .ops label{display:flex;gap:8px;align-items:center;padding:6px 8px;font-size:.8rem;cursor:pointer}
+  .item .linha{flex-wrap:wrap}
 </style>
 </head>
 <body>
@@ -250,7 +254,7 @@
 
 <div class="wrap">
   <header class="masthead">
-    <h1 title="Escolha a região, marque quem visitar e abra a rota no Google Maps ou no Waze.">Rota de Visitas <span>— quem está no caminho</span><small class="versao">v24</small></h1>
+    <h1 title="Escolha a região, marque quem visitar e abra a rota no Google Maps ou no Waze.">Rota de Visitas <span>— quem está no caminho</span><small class="versao">v27</small></h1>
     <div class="meta">
       <a id="link-clientes" href="../">← Copiloto de Vendas</a>
       <a id="link-prospects" href="../prospects/">Copiloto de Prospects</a>
@@ -282,25 +286,29 @@
     <input type="search" id="destino" class="busca destino" autocomplete="off"
            placeholder="📍 Ou digite cidades: Campinas, Valinhos, Louveira…">
     <datalist id="lista-destinos"></datalist>
-    <!-- v21: 1º de onde saio, 2º qual cliente -->
-    <span class="partida" id="partida-box"><input type="search" id="partida-txt" class="busca" placeholder="🏁 Partir de: endereço, hotel, cidade…" autocomplete="off" title="Deixe vazio para usar onde você está agora (GPS)"><datalist id="partida-sugestoes"></datalist><button class="btn" id="btn-partida" type="button">Usar</button><span class="ok" id="partida-ok" hidden></span></span>
-    <input type="search" id="busca" class="busca" placeholder="🔎 Para onde? Buscar cliente…" autocomplete="off">
-    <label class="chk-linha"><input type="checkbox" id="so-visita"> só com visita marcada</label>
-    <label class="chk-linha"><input type="checkbox" id="so-atrasada"> só visita atrasada</label>
-    <!-- v4: perto de mim (usa a localização do aparelho) -->
-    <span class="perto"><button class="btn" id="btn-perto" type="button" title="Mostra só quem está perto de onde você está agora">📍 Perto de mim</button><input type="number" class="raio-km" id="raio-perto" list="raio-sugestoes" min="1" max="1000" step="1" value="50" title="Distância em linha reta: digite os km ou escolha da lista"><span class="raio-un">km</span><datalist id="raio-sugestoes"><option value="20"><option value="30"><option value="40"><option value="50"><option value="60"><option value="80"><option value="100"><option value="150"><option value="200"></datalist></span>
   </div>
-  <!-- 1º escolhe o estado, depois marca as regiões dele (botões) -->
   <!-- v24: filtros pela ficha de compra + limpar -->
   <div id="filtros-ficha" class="no-print" style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:6px 0">
     <select class="btn" id="sel-regiao" title="Mostrar só uma região"></select>
-    <select class="btn" data-ficha="potencial"></select><select class="btn" data-ficha="perfil"></select>
-    <select class="btn" data-ficha="concorrente"></select><select class="btn" data-ficha="volume"></select>
+    <details class="multi" data-ficha="potencial"><summary class="btn"></summary><div class="ops"></div></details>
+    <details class="multi" data-ficha="perfil"><summary class="btn"></summary><div class="ops"></div></details>
+    <details class="multi" data-ficha="concorrente"><summary class="btn"></summary><div class="ops"></div></details>
+    <details class="multi" data-ficha="volume"><summary class="btn"></summary><div class="ops"></div></details>
+    <label class="chk-linha"><input type="checkbox" id="so-visita"> só com visita marcada</label>
+    <label class="chk-linha"><input type="checkbox" id="so-atrasada"> só visita atrasada</label>
     <label class="chk-linha"><input type="checkbox" id="ver-fichas"> mostrar fichas</label>
     <button class="btn" id="btn-limpar-filtros" type="button">✕ Limpar filtros</button>
     <span id="aviso-ficha" style="font-size:.75rem;color:#b3261e"></span>
   </div>
   <div class="seletor" id="seletor"></div>
+  <!-- v27: por último, em cima do mapa: onde estou -> para onde vou -->
+  <div id="linha-rota" style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:10px 0;padding:10px;border:2px solid var(--blue-ink);border-radius:10px">
+    <b style="font-size:.78rem;white-space:nowrap">1. Onde estou</b>
+    <span class="partida" id="partida-box"><input type="search" id="partida-txt" class="busca" placeholder="🏁 Partir de: endereço, hotel, cidade…" autocomplete="off" title="Deixe vazio para usar onde você está agora (GPS)"><datalist id="partida-sugestoes"></datalist><button class="btn" id="btn-partida" type="button">Usar</button><span class="ok" id="partida-ok" hidden></span></span>
+    <span class="perto"><button class="btn" id="btn-perto" type="button" title="Mostra só quem está perto de onde você está agora">📍 Perto de mim</button><input type="number" class="raio-km" id="raio-perto" list="raio-sugestoes" min="1" max="1000" step="1" value="50" title="Distância em linha reta: digite os km ou escolha da lista"><span class="raio-un">km</span><datalist id="raio-sugestoes"><option value="20"><option value="30"><option value="40"><option value="50"><option value="60"><option value="80"><option value="100"><option value="150"><option value="200"></datalist></span>
+    <b style="font-size:.78rem;white-space:nowrap">2. Para onde vou</b>
+    <input type="search" id="busca" class="busca" style="flex:1 1 240px" placeholder="🔎 Para onde? Buscar cliente…" autocomplete="off">
+  </div>
 
   <div id="loading" class="loading">carregando o mapa… (pode levar até 30s)</div>
 
@@ -321,8 +329,12 @@
       <div class="dica-zoom" id="dica-zoom">Para dar zoom: segure <b>Ctrl</b> e role, ou use os botões + e −</div>
     </div>
     <p class="no-print" style="font-size:.78rem;color:var(--ink-soft);margin:8px 0">Para ir a <b>um cliente só</b>: na lista abaixo, toque na seta (Google Maps) ou no carro (Waze). A seta sai do "Partir de", se preenchido; o Waze sai de onde você está.</p>
+    <div class="no-print" style="display:flex;flex-wrap:wrap;gap:8px;margin:0 0 8px">
+      <button class="btn forte" id="btn-sel-todos" type="button">☑ Selecionar todos</button>
+      <button class="btn" id="btn-sel-nenhum" type="button">☐ Desmarcar todos</button>
+    </div>
     <div id="lista"></div>
-    <p class="rodape">Rota de Visitas v24 · criado em 02/10/26 · última atualização: <span id="ultima-atualizacao">—</span> · por <a href="https://instagram.com/pessoaco" target="_blank" rel="noopener">@pessoaco</a></p>
+    <p class="rodape">Rota de Visitas v27 · criado em 02/10/26 · última atualização: <span id="ultima-atualizacao">—</span> · por <a href="https://instagram.com/pessoaco" target="_blank" rel="noopener">@pessoaco</a></p>
   </div>
 </div>
 
@@ -464,22 +476,35 @@ function casaSeletor(i){
   return true;
 }
 /* ---- v24: ficha de compra ---- */
-const filtroFicha = { potencial: "", perfil: "", concorrente: "", volume: "" };
+const filtroFicha = { potencial: new Set(), perfil: new Set(), concorrente: new Set(), volume: new Set() };
 const FAIXAS = { "até 500 kg": [0, 500], "500 a 2.000 kg": [500, 2000], "acima de 2.000 kg": [2000, Infinity] };
 const ROTULO = { potencial: "Potencial e relacionamento", perfil: "Perfil", concorrente: "Comprou por último de", volume: "Volume por compra" };
 const valores = v => String(v || "").split(",").map(x => x.trim()).filter(Boolean);
+// dentro do mesmo filtro vale qualquer um marcado; entre filtros precisa bater em todos (ex.: Alto Potencial + Rotiv)
 function casaFicha(i){
   const f = i.ficha || {};
-  return Object.keys(filtroFicha).every(k => { const q = filtroFicha[k]; if(!q) return true;
-    if(k === "volume"){ const n = Number(f.volume) || 0, [a, b] = FAIXAS[q]; return n > a && n <= b; }
-    return valores(f[k]).includes(q); });
+  return Object.entries(filtroFicha).every(([k, marc]) => { if(!marc.size) return true;
+    if(k === "volume"){ const n = Number(f.volume) || 0; return [...marc].some(q => n > FAIXAS[q][0] && n <= FAIXAS[q][1]); }
+    return valores(f[k]).some(v => marc.has(v)); });
+}
+function tituloFiltro(det){
+  const k = det.dataset.ficha, m = [...filtroFicha[k]];
+  det.querySelector("summary").textContent = ROTULO[k] + ": " + (m.length === 0 ? "todos" : (m.length === 1 ? m[0] : m.length + " marcados")) + " ▾";
 }
 function montaFiltrosFicha(){
-  $$("#filtros-ficha select").forEach(s => { const k = s.dataset.ficha;
+  $$("#filtros-ficha details.multi").forEach(det => { const k = det.dataset.ficha;
     const ops = k === "volume" ? Object.keys(FAIXAS) : [...new Set(DADOS.itens.flatMap(i => valores((i.ficha || {})[k])))].sort((a, b) => a.localeCompare(b, "pt-BR"));
-    s.innerHTML = '<option value="">' + ROTULO[k] + ': todos</option>' + ops.map(v => '<option value="' + esc(v) + '">' + ROTULO[k] + ': ' + esc(v) + '</option>').join("");
-    s.value = filtroFicha[k]; });
-  $("#aviso-ficha").textContent = DADOS.ficha_ok === false ? "⚠ não consegui ler as fichas agora" : (DADOS.ficha_ok ? "" : "⚠ fichas só aparecem com o fluxo v8");
+    det.querySelector(".ops").innerHTML = ops.length ? ops.map(v => '<label><input type="checkbox" value="' + esc(v) + '"' + (filtroFicha[k].has(v) ? " checked" : "") + '> ' + esc(v) + '</label>').join("") : '<label>nada preenchido ainda</label>';
+    tituloFiltro(det); });
+  $("#aviso-ficha").textContent = DADOS.ficha_ok === false ? "⚠ não consegui ler as fichas agora" : (DADOS.ficha_ok ? "" : "⚠ fichas só aparecem com o fluxo v9");
+}
+// etiquetas ao lado do nome: potencial e perfil à vista, sem abrir a ficha
+function etiquetas(i){
+  const f = i.ficha || {};
+  const cor = v => /alto potencial|parceiro/i.test(v) ? "#e3f4e8;color:#14663a" : (/insatisfeito|restri|baixa prioridade/i.test(v) ? "#fbe5e3;color:#9d2016" : "#fdf0d5;color:#7a5200");
+  const et = (v, c) => '<span style="font-size:.68rem;font-weight:700;border-radius:999px;padding:2px 8px;white-space:nowrap;background:' + c + '">' + esc(v) + '</span>';
+  return (i.bairro ? '<span style="font-size:.76rem;white-space:nowrap">🏘 ' + esc(i.bairro) + '</span>' : '') +
+    valores(f.potencial).map(v => et(v, cor(v))).join("") + valores(f.perfil).map(v => et(v, "#e8eefc;color:#23408e")).join("");
 }
 const CAMPOS_FICHA = [["perfil","Perfil"],["potencial","Potencial e relacionamento"],["materiais","Material"],["volume","Volume por compra (kg)"],["recompra","Recompra a cada (dias)"],["ritmo","Ritmo de contato (dias)"],["preco","Último preço concorrente"],["concorrente","Comprou por último de"],["condicao","Condição de pagamento"],["cadastral","Ficha cadastral"]];
 const abertas = new Set(); let verFichas = false;
@@ -496,9 +521,13 @@ function fichaHtml(i){
 }
 document.addEventListener("click", e => { const b = e.target.closest && e.target.closest("[data-ficha-de]"); if(!b) return;
   const id = Number(b.dataset.fichaDe); abertas.has(id) ? abertas.delete(id) : abertas.add(id); desenhaLista(filtrados()); });
-$$("#filtros-ficha select").forEach(s => s.addEventListener("change", () => { filtroFicha[s.dataset.ficha] = s.value; limiteLista = LISTA_PASSO; render(); }));
+$$("#filtros-ficha details.multi").forEach(det => det.addEventListener("change", e => { const m = filtroFicha[det.dataset.ficha];
+  e.target.checked ? m.add(e.target.value) : m.delete(e.target.value); tituloFiltro(det); limiteLista = LISTA_PASSO; render(); }));
+document.addEventListener("click", e => { $$("#filtros-ficha details.multi[open]").forEach(det => { if(!det.contains(e.target)) det.open = false; }); });
+$("#btn-sel-todos").addEventListener("click", () => { const l = filtrados(); l.forEach(i => rota.add(i.id)); repinta(); toast(l.length + " marcados para a rota"); });
+$("#btn-sel-nenhum").addEventListener("click", () => { rota.clear(); repinta(); });
 $("#ver-fichas").addEventListener("change", e => { verFichas = e.target.checked; desenhaLista(filtrados()); });
-$("#btn-limpar-filtros").addEventListener("click", () => { ["rv_destino","rv_estado","rv_regioes","rv_empresa","rv_tipo"].forEach(k => { try { localStorage.removeItem(k); } catch(e){} }); location.href = location.pathname; });
+$("#btn-limpar-filtros").addEventListener("click", () => { ["rv_destino","rv_estado","rv_regioes","rv_empresa","rv_tipo"].forEach(k => { try { localStorage.removeItem(k); } catch(e){} }); gravar("rv_tipo", "todos"); location.href = location.pathname; });
 // base = tudo, menos o lugar (é a base das contagens dos botões de estado/região)
 function base(){
   if(!DADOS) return [];
@@ -532,7 +561,7 @@ const NOME_UF = { RJ: "Rio de Janeiro", SP: "São Paulo", MG: "Minas Gerais", ES
 function desenhaSelRegiao(){
   const s = $("#sel-regiao"); if(!s || !DADOS) return;
   const regs = [...new Set(DADOS.itens.map(i => i.regiao).filter(Boolean))].sort((a, b) => a.localeCompare(b, "pt-BR"));
-  s.innerHTML = '<option value="">📍 Filtrar região: todas</option>' + regs.map(r => '<option value="' + esc(r) + '">📍 Região: ' + esc(r) + '</option>').join("");
+  s.innerHTML = '<option value="">📍 Filtrar região: todas</option>' + regs.map(r => '<option value="' + esc(r) + '">' + esc(r) + '</option>').join("");
   s.value = regioesSel.size === 1 ? [...regioesSel][0] : "";
 }
 $("#sel-regiao").addEventListener("change", e => {
@@ -666,10 +695,9 @@ function desenhaLista(lista){
     const v = i.visita;
     html += '<div class="item"><input type="checkbox" data-id="' + i.id + '"' + (rota.has(i.id) ? " checked" : "") + ' title="colocar na rota">' +
       '<div class="linha"><div class="nm" title="' + esc(i.nome) + '">' + esc(i.nome) + (i.fantasia ? ' <span style="font-weight:400;color:var(--ink-soft)">· ' + esc(i.fantasia) + '</span>' : '') + '</div>' +
-      '<div class="acoes">' + botoes(i) + '</div></div>' +
+      etiquetas(i) + '<div class="acoes">' + botoes(i) + '</div></div>' +
       '<div class="info">' +
         (porRegiao ? '<span>' + esc(cidNome(i.cidade) || "Sem cidade") + '</span>' : '') +
-        (i.bairro ? '<span>🏘 ' + esc(i.bairro) + '</span>' : '') +
         '<span class="tag ' + (i.tipo === "cliente" ? "cli" : "pro") + '">' + (i.tipo === "cliente" ? "Cliente" : "Prospect") + '</span>' +
         (empresa ? '' : '<span class="tag emp">' + esc(i.empresa) + '</span>') +
         '<span>' + esc(i.etapa) + '</span>' +
@@ -691,9 +719,9 @@ function desenhaListaPerto(lista){
     const v = i.visita;
     html += '<div class="item"><input type="checkbox" data-id="' + i.id + '"' + (rota.has(i.id) ? " checked" : "") + ' title="colocar na rota">' +
       '<div class="linha"><div class="nm" title="' + esc(i.nome) + '">' + esc(i.nome) + (i.fantasia ? ' <span style="font-weight:400;color:var(--ink-soft)">· ' + esc(i.fantasia) + '</span>' : '') + '</div>' +
-      '<div class="acoes">' + botoes(i) + '</div></div>' +
+      etiquetas(i) + '<div class="acoes">' + botoes(i) + '</div></div>' +
       '<div class="info"><span class="tag dist">' + (d < 10 ? d.toFixed(1).replace('.', ',') : Math.round(d)) + ' km</span>' +
-        '<span>' + esc(cidNome(i.cidade) || "Sem cidade") + (i.bairro ? ' · ' + esc(i.bairro) : '') + '</span>' +
+        '<span>' + esc(cidNome(i.cidade) || "Sem cidade") + '</span>' +
         '<span class="tag ' + (i.tipo === "cliente" ? "cli" : "pro") + '">' + (i.tipo === "cliente" ? "Cliente" : "Prospect") + '</span>' +
         (empresa ? '' : '<span class="tag emp">' + esc(i.empresa) + '</span>') +
         '<span>' + esc(i.etapa) + '</span>' +
@@ -734,6 +762,7 @@ function atualizaBarra(){
   if(DADOS){ const ids = new Set(DADOS.itens.map(i => i.id)); [...rota].forEach(id => { if(!ids.has(id)) rota.delete(id); }); }
   gravar("rv_rota", JSON.stringify([...rota]));
   $("#qtd-rota").textContent = rota.size;
+  $("#btn-sel-todos").textContent = "☑ Selecionar todos (" + (DADOS ? filtrados().length : 0) + ")";
   $("#barra-rota").hidden = rota.size === 0;
 }
 function alternaRota(id, ligar){
@@ -998,7 +1027,7 @@ document.addEventListener("click", e => {
 });
 $("#btn-limpar-rota").addEventListener("click", () => { rota.clear(); render(); });
 /* ---- impressão: cabeçalho com os filtros, rodapé com versão + @pessoaco + "página X de Y" ---- */
-const VERSAO = "v24";
+const VERSAO = "v27";
 function textoFiltros(){
   const emp = empresa || ((DADOS && DADOS.empresas) ? DADOS.empresas.join(" · ") : "Todas as empresas");
   const tp = tipo === "cliente" ? "Clientes" : (tipo === "prospect" ? "Prospects" : "Clientes e prospects");
