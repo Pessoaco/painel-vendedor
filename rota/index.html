@@ -255,7 +255,7 @@
 
 <div class="wrap">
   <header class="masthead">
-    <h1 title="Escolha a região, marque quem visitar e abra a rota no Google Maps ou no Waze.">Rota de Visitas <span>— quem está no caminho</span><small class="versao">v31</small></h1>
+    <h1 title="Escolha a região, marque quem visitar e abra a rota no Google Maps ou no Waze.">Rota de Visitas <span>— quem está no caminho</span><small class="versao">v32</small></h1>
     <div class="meta">
       <a id="link-clientes" href="../">← Copiloto de Vendas</a>
       <a id="link-prospects" href="../prospects/">Copiloto de Prospects</a>
@@ -335,7 +335,7 @@
       <button class="btn" id="btn-sel-nenhum" type="button">☐ Desmarcar todos</button>
     </div>
     <div id="lista"></div>
-    <p class="rodape">Rota de Visitas v31 · criado em 02/10/26 · última atualização: <span id="ultima-atualizacao">—</span> · por <a href="https://instagram.com/pessoaco" target="_blank" rel="noopener">@pessoaco</a></p>
+    <p class="rodape">Rota de Visitas v32 · criado em 02/10/26 · última atualização: <span id="ultima-atualizacao">—</span> · por <a href="https://instagram.com/pessoaco" target="_blank" rel="noopener">@pessoaco</a></p>
   </div>
 </div>
 
@@ -442,7 +442,15 @@ const linkInsta = i => 'https://www.instagram.com/' + encodeURIComponent(i.insta
 const linkBuscaInsta = i => 'https://www.google.com/search?q=' + encodeURIComponent('site:instagram.com "' + String(i.fantasia || i.nome).trim() + '" ' + (cidNome(i.cidade) || ''));
 const linkLoja = i => 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(i.filial ? i.endereco : [i.fantasia || String(i.nome).split(" · ")[0], i.endereco ? String(i.endereco).split(',')[0] : '', cidNome(i.cidade), i.uf].filter(Boolean).join(' '));
 // mesmo ícone de WhatsApp do Copiloto (verde); Foto = câmera (ver a loja); Maps = alfinete, Waze = carro (navegar)
+// v32: Facebook e TikTok, só quando salvos. Link de outro site é ignorado.
+const linkRede = (v, site, antes) => {
+  const t = String(v || "").trim(); if(!t) return "";
+  if(new RegExp("^(https?://)?([a-z0-9-]+\\.)*" + site + "\\.com/", "i").test(t)) return /^https?:/i.test(t) ? t : "https://" + t;
+  return "https://www." + site + ".com/" + antes + encodeURIComponent(t.replace(/^@/, ""));
+};
+const iconeRede = (url, letra, nome) => url ? '<a class="ic" style="font-weight:800;text-decoration:none" href="' + esc(url) + '" target="_blank" rel="noopener" title="' + nome + ' salvo no cadastro">' + letra + '</a>' : "";
 const botoes = i =>
+  iconeRede(linkRede(i.facebook, "facebook", ""), "f", "Facebook") + iconeRede(linkRede(i.tiktok, "tiktok", "@"), "T", "TikTok") +
   (i.zap ? '<a class="ic zap" href="' + esc(i.zap) + '" target="_blank" rel="noopener" title="WhatsApp do comprador"><svg class="ico"><use href="#i-whats"/></svg></a>' : "") +
   (i.instagram ? '<a class="ic insta" href="' + esc(linkInsta(i)) + '" target="_blank" rel="noopener" title="Instagram @' + esc(i.instagram) + '"><svg class="ico"><use href="#i-insta"/></svg></a>'
                : '') +
@@ -1046,7 +1054,7 @@ document.addEventListener("click", e => {
 });
 $("#btn-limpar-rota").addEventListener("click", () => { rota.clear(); render(); });
 /* ---- impressão: cabeçalho com os filtros, rodapé com versão + @pessoaco + "página X de Y" ---- */
-const VERSAO = "v31";
+const VERSAO = "v32";
 function textoFiltros(){
   const emp = empresa || ((DADOS && DADOS.empresas) ? DADOS.empresas.join(" · ") : "Todas as empresas");
   const tp = tipo === "cliente" ? "Clientes" : (tipo === "prospect" ? "Prospects" : "Clientes e prospects");
